@@ -11,6 +11,12 @@ function legacyEnrollment(schools, perSchool) {
   return $('students').defaultValue;
 }
 
+// Older manual estimates allowed larger totals. Directory enrollment is separate.
+function clampSavedEnrollment(value) {
+  const max = $('students').max;
+  return Number.isSafeInteger(Number(value)) && Number(value) > Number(max) ? max : value;
+}
+
 function rememberPricingInputs() {
   const overrides = [];
   function remember(input, group) {
@@ -22,9 +28,11 @@ function rememberPricingInputs() {
     const key = prefix + (calculatedRate ? '.v3.' : input.id==='students' ? '.v2.' : '.v1.') + input.id;
     try {
       let saved = localStorage.getItem(key);
-      if (input.id==='students' && saved===null) {
-        saved=legacyEnrollment(localStorage.getItem(prefix+'.v1.schools'),localStorage.getItem(prefix+'.v1.students'));
-        localStorage.setItem(key,saved);
+      if (input.id==='students') {
+        const total = clampSavedEnrollment(saved ?? legacyEnrollment(
+          localStorage.getItem(prefix+'.v1.schools'), localStorage.getItem(prefix+'.v1.students')));
+        if (total !== saved) localStorage.setItem(key,total);
+        saved=total;
       }
       // v3 stores explicit overrides or "auto", even when a user enters an old default.
       if (calculatedRate) {
@@ -44,14 +52,21 @@ function rememberPricingInputs() {
       }
     } catch {}
     const event = checkbox || select ? 'change' : 'input';
-    if (calculatedRate) input.addEventListener('rate:auto',()=>{
-      try { localStorage.setItem(key,'auto'); } catch {}
-    });
-    input.addEventListener(event, () => {
+    let priorOverride;
+    if (calculatedRate) {
+      input.addEventListener('rate:auto',()=>{
+        try { localStorage.setItem(key,'auto'); } catch {}
+      });
+      input.addEventListener('focus',()=>{
+        try { priorOverride=localStorage.getItem(key) ?? 'auto'; } catch {}
+      });
+    }
+    input.addEventListener(event, (change) => {
       // Keep the last complete amount while the user clears or edits a field.
       if (decimal && !Number.isFinite(readDecimal(input.id, input.value))) return;
       try {
-        localStorage.setItem(key, checkbox ? String(input.checked) : input.value);
+        const value=checkbox ? String(input.checked) : input.value;
+        localStorage.setItem(key, change.detail?.restore && priorOverride ? priorOverride : value);
       } catch {}
     });
   }
@@ -104,9 +119,10 @@ function capturePricingState() {
 function restorePricingState(state, preserveRates=true) {
   if (!state || ![1,2].includes(state.schema) || !state.values) return false;
   for (const id of pricingRangeIds) {
-    const el = $(id),
-      value = Number(id==='students' && state.schema===1
-        ? legacyEnrollment(state.values.schools,state.values.students) : state.values[id]);
+    const el = $(id);
+    const saved = id==='students' && state.schema===1
+      ? legacyEnrollment(state.values.schools,state.values.students) : state.values[id];
+    const value = Number(id==='students' ? clampSavedEnrollment(saved) : saved);
     if (
       state.values[id] !== undefined &&
       Number.isFinite(value) &&

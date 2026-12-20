@@ -16,7 +16,11 @@ const DealBuilder = (() => {
     if (!state.valid || basis.districtId !== $('district').value) return false;
     // A new estimate can have identical prices but a different set of billing documents.
     const number = basis.reservedNumber || basis.number;
-    if (invoiceIssue && number && !includesBillingDocument(invoiceIssue, number)) return false;
+    if (invoiceIssue && number && invoiceIssue.number !== number) return false;
+    if (invoiceIssue && basis.from && !matchesBillingSnapshot(basis)) return false;
+    if (invoiceIssue && basis.years &&
+        (Number(basis.years)!==invoiceTermYears() ||
+         (!basis.districtId && basis.district!==$('invoiceClient').value.trim()))) return false;
     if (invoiceIssue && basis.signed &&
         (basis.signed !== contractSigned.value || basis.start !== contractStart.value)) return false;
     if (!basis.districtId && (!$('schoolCount').validity.valid || !$('studentCount').validity.valid)) return false;
@@ -196,3 +200,9 @@ for (const [id,slider] of [['schoolCount','schools'],['studentCount','students']
     }
   });
 }
+
+// A saved agreement can change tabs without creating an edit. Restore that
+// tab on reload just as we do when switching the interface language.
+window.addEventListener('pagehide', () => {
+  if (document.documentElement.dataset.view === 'terms') DealContract.saveLanguageState();
+});

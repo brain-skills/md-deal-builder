@@ -24,7 +24,7 @@
   .embedded .filters { gap:clamp(18px,3vw,40px); padding:var(--inset); background:var(--tile); }
   .embedded .filters label, .embedded .range-title { color:var(--ink); font-weight:700; font-size:15px; letter-spacing:-.01em; }
   .embedded .filters select { font-size:15px; min-height:47px; height:auto; padding-block:8px; }
-  .embedded :is(.hint,.step-note,.price-lines,.tax-note,.sales-tax,.sales-tax select,.secsub,.details,.metriclabel) { font-size:13px; }
+  .embedded :is(.hint,.price-lines,.tax-note,.sales-tax,.sales-tax select,.secsub,.details,.metriclabel) { font-size:13px; }
   .embedded .range-step { color:var(--green); }
   .embedded .price-value { background:var(--select); color:var(--green); border-color:var(--tint-line); }
   .embedded .pricing-layout { gap:var(--inset); padding:var(--inset); }

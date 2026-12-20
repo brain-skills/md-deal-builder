@@ -1,6 +1,7 @@
 'use strict';
 
 const pricingTabs = [...document.querySelectorAll('[data-pricing-tab]')];
+const districtSetupCents = 15000;
 const services = [...document.querySelectorAll('[data-addon]')].map((toggle) => {
   const card = toggle.closest('.extra-option');
   return {
@@ -94,6 +95,11 @@ function pricingState() {
       if (!Number.isSafeInteger(annualCents)) invalid.push(input);
       return { key, cents, quantity, oneTime, yearly, monthlyCents, annualCents };
     });
+  // District setup is a single implementation fee even with external hosting.
+  if (hostingBudget.requiresSetup) selected.push({
+    key:'extraDistrictApi', cents:districtSetupCents, quantity:1, oneTime:true, yearly:false,
+    monthlyCents:0, annualCents:districtSetupCents
+  });
   const extrasMonthlyCents = selected.reduce((sum, service) => sum + service.monthlyCents, 0);
   const extrasOneTimeCents = selected.reduce(
     (sum, service) => sum + (service.oneTime ? service.cents : 0),
@@ -105,7 +111,7 @@ function pricingState() {
   const rateCents = base + inflation;
   const annualCents = rateCents * config.students + extrasAnnualCents;
   if (!invalid.length && !Number.isSafeInteger(annualCents)) {
-    invalid.push(...selected.filter(item => item.cents > 0).map(item => $(item.key + 'Rate')));
+    invalid.push(...selected.filter(item => item.cents > 0).map(item => $(item.key + 'Rate')).filter(Boolean));
   }
   const rateValid = cpi.valid;
   const valid = rateValid && !invalid.length && !scopeError;
@@ -116,6 +122,7 @@ function pricingState() {
     scopeError,
     base,
     schools,
+    districtSite:hostingBudget.districtSite,
     selected,
     extrasMonthlyCents,
     extrasYearlyCents,
@@ -142,7 +149,7 @@ function renderExtrasEquation({selected, extrasAnnualCents, extrasOneTimeCents, 
   }
   const labels = {
     extraAi:'OpenAI', extraSupport:'Telnyx', extraStorage:t('extraStorage'),
-    extraIntegration:t('extrasDevelopment')
+    extraDistrictApi:t('extrasApiShort'), extraIntegration:t('extrasDevelopment')
   };
   const parts = [];
   for (const [key, label] of Object.entries(labels)) {
@@ -184,7 +191,11 @@ function renderPricing(state) {
   } = state;
   const extrasError = invalid.length > 0;
   const {scopeError}=state;
-  deployment.render($('estimateDeployment'), scopeError?.id==='schoolCount' ? null : deployment.plan(schools));
+  const setup=selected.find(item=>item.key==='extraDistrictApi');
+  $('districtSetupInfo').textContent=setup ?
+    t('extraDistrictApi')+' · '+money(setup.cents/100)+' '+t('extrasOnce') :
+    state.districtSite ? tr('Включено','Included') : tr('Только школы','Schools only');
+  deployment.render($('estimateDeployment'), scopeError?.id==='schoolCount' ? null : deployment.plan(schools,state.districtSite));
   $('metrics').hidden=!!scopeError;
   $('resultTable').closest('section').hidden=!!scopeError;
   $('openUsage').disabled=$('hostingHelp').disabled=!!scopeError;
@@ -237,7 +248,7 @@ function renderPricing(state) {
   $('baseAmount').textContent = rateMoney(base / 100);
   for (const [id, cents, err, display] of [
     ['cpiAmount', inflation, !cpi.valid, config.enabled ? signedAmount(inflation) : t('rateExcluded')],
-    ['extrasAmount', extrasAnnualCents, extrasError || scopeError, money(extrasAnnualCents / 100)],
+    ['extrasAmount', extrasAnnualCents, extrasError || !!scopeError, money(extrasAnnualCents / 100)],
   ]) {
     $(id).textContent = err ? t('incomplete') : display;
     $(id).dataset.zero = String(!cents);

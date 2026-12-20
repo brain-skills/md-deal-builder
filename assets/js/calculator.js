@@ -29,19 +29,12 @@ function price() {
 }
 function syncPriceRange() {
   const range = $('priceRange'),
-    output = $('priceValue'),
-    p = price();
-  output.textContent = rateMoney(p);
-  range.setAttribute('aria-valuetext', rateMoney(p) + ' ' + t('perStudentYear'));
+    p = price(),
+    amount = rateMoney(p);
+  $('priceValue').textContent = amount;
+  range.setAttribute('aria-valuetext', amount + ' ' + t('perStudentYear'));
   const ratio = (p - Number(range.min)) / (Number(range.max) - Number(range.min));
   range.style.setProperty('--price-progress', ratio * 100 + '%');
-  const width = range.clientWidth;
-  if (!width) return;
-  const thumbSize = parseFloat(getComputedStyle(range).getPropertyValue('--price-thumb-size')),
-    thumbX = thumbSize / 2 + (width - thumbSize) * ratio,
-    bubbleLeft = Math.max(0, Math.min(width - output.offsetWidth, thumbX - output.offsetWidth / 2));
-  output.style.left = bubbleLeft + 'px';
-  output.style.setProperty('--pointer-x', thumbX - bubbleLeft + 'px');
 }
 function metric(title, value, note, type) {
   return `<div class="metric"><div class="metrichead"><span class="metriclabel">${title}</span><span class="metricico">${icon(type)}</span></div><div class="metricvalue">${value}</div><div class="metricnote">${note}</div></div>`;
@@ -92,8 +85,10 @@ function showTable(headers, rows, barColumn = false) {
     .join('');
   for (const bar of $('tBody').querySelectorAll('.bucketfill')) bar.style.width = bar.dataset.width + '%';
 }
-function periodAmounts(annualCents) {
-  return [money(Math.round(annualCents / 12) / 100), money(annualCents / 100)];
+function periodAmounts(annualCents, precedingCents = 0) {
+  // Round cumulative totals so school rows and their subtotals reconcile to the cent.
+  const monthly = Math.round((precedingCents + annualCents) / 12) - Math.round(precedingCents / 12);
+  return [money(monthly / 100), money(annualCents / 100)];
 }
 function revenueMetrics(state, note) {
   const [monthly, annual] = periodAmounts(state.annualCents);
@@ -107,7 +102,7 @@ function revenueMetrics(state, note) {
 function renderGeneric(state) {
   const { rate, annualCents, extrasMonthlyCents, extrasOneTimeCents } = state;
   const s = state.schools, total = state.config.students;
-  const average = (total / s).toLocaleString(language, {maximumFractionDigits: 1});
+  const average = (total / s).toLocaleString(language, {maximumFractionDigits: total < s ? 3 : 1});
   $('rangePanel').hidden = false;
   $('tabs').hidden = true;
   const parts = [state.rateCents * total, state.extrasAnnualCents - extrasOneTimeCents, extrasOneTimeCents];
@@ -157,16 +152,17 @@ function renderGeneric(state) {
   $('sourceLinks').hidden = true;
   $('sourceLinks').innerHTML = '';
 }
-function buildGroups(d, rateCents) {
+function buildGroups(d, rateCents, amounts = periodAmounts) {
   const groups = buckets
     .map((b) => {
-      const rows = d.rows.filter((r) => r.count >= b.a && r.count <= b.b);
+      const upper = b.b ?? Infinity;
+      const rows = d.rows.filter((r) => r.count >= b.a && r.count <= upper);
       const students = rows.reduce((a, r) => a + r.count, 0);
       return {
         name:
           b.a === 0
             ? t('under199')
-            : b.b === Infinity
+            : upper === Infinity
               ? nf.format(b.a) + '+'
               : nf.format(b.a) + '–' + nf.format(b.b),
         schools: rows.length,
@@ -178,7 +174,7 @@ function buildGroups(d, rateCents) {
   const max = Math.max(1, ...groups.map((g) => g.schools));
   return groups.map((g) => ({
     bar: (100 * g.schools) / max,
-    cells: [g.name, nf.format(g.schools), nf.format(g.average), ...periodAmounts(g.students * rateCents)],
+    cells: [g.name, nf.format(g.schools), nf.format(g.average), ...amounts(g.students * rateCents)],
   }));
 }
 function renderDistrict(d, state) {
@@ -206,21 +202,27 @@ function renderDistrict(d, state) {
   $('sourcePill').hidden = true;
   $('tabs').hidden = false;
   const grouped = tab === 'group';
+  let precedingCents = 0;
+  function rowAmounts(cents) {
+    const amounts = periodAmounts(cents, precedingCents);
+    precedingCents += cents;
+    return amounts;
+  }
   const result = grouped
-    ? buildGroups(d, rateCents)
+    ? buildGroups(d, rateCents, rowAmounts)
     : rows
         .slice()
         .sort((a, b) => a.count - b.count)
         .map((r) => ({
-          cells: [r.name, '1', nf.format(r.count), ...periodAmounts(r.count * rateCents)],
+          cells: [r.name, '1', nf.format(r.count), ...rowAmounts(r.count * rateCents)],
         }));
   if (diff)
     result.push({
       muted: true,
-      cells: [t('unallocated'), '—', grouped ? '—' : nf.format(diff), ...periodAmounts(diff * rateCents)],
+      cells: [t('unallocated'), '—', grouped ? '—' : nf.format(diff), ...rowAmounts(diff * rateCents)],
     });
   if (state.valid && extrasAnnualCents)
-    result.push({ cells: [t('invAddons'), '—', '—', ...periodAmounts(extrasAnnualCents)] });
+    result.push({ cells: [t('invAddons'), '—', '—', ...rowAmounts(extrasAnnualCents)] });
   result.push({
     total: true,
     cells: [
@@ -289,7 +291,7 @@ function render() {
   selectPricingTab(pricingTab);
   if (d) renderDistrict(d, state);
   else renderGeneric(state);
-  renderInflation(state.config, state.cpi);
+  renderInflation(state.config, state.cpi, state.scopeError);
   renderPricing(state);
   document.dispatchEvent(new CustomEvent('pricing:render', {detail:state}));
 }
@@ -329,7 +331,6 @@ document.querySelectorAll('.range-step').forEach((button) =>
 $('priceRange').addEventListener('input', render);
 $('schools').addEventListener('input', render);
 $('students').addEventListener('input', render);
-new ResizeObserver(syncPriceRange).observe($('priceRange'));
 function syncTabs() {
   document.querySelectorAll('.tab').forEach((b) => {
     const active = b.dataset.tab === tab;

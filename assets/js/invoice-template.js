@@ -534,7 +534,7 @@ function invoiceDocument(data, state, charges) {
         { price: amount(service.annualCents) });
       addons.unshift(amountRow(t(key), null, billed, detail));
     } else if (service.oneTime) {
-      if (billed) addons.push(amountRow(t(key), null, billed, t('invOneTime')));
+      if (billed || charges?.start === 0) addons.push(amountRow(t(key), null, billed, t('invOneTime')));
     } else {
       const detail = t('invSchoolDetail', { price: amount(cents), count: nf.format(quantity) });
       addons.push(amountRow(t(key), service.monthlyCents, billed, detail));

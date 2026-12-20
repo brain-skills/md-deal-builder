@@ -114,9 +114,11 @@ const usageBudget = (() => {
     if(id) render();
   }
   const controls = [...box.querySelectorAll('input, select')];
-  const pricingControls = controls.filter(el=>!$('aiLimits').contains(el));
+  const sharedControls = [$('staffCount'),$('bufferPct')];
+  const aiControls = controls.filter(el=>$('usageAi').contains(el));
+  const telControls = controls.filter(el=>!aiControls.includes(el) && !sharedControls.includes(el));
   const boundFormat=new Intl.NumberFormat(language,{maximumFractionDigits:4});
-  let overflowField=null;
+  let overflowField=null, volumeField=null;
   // Browser validation text follows the browser locale. Use the selected deal language.
   function validationText(field) {
     const validity=field.validity;
@@ -135,6 +137,9 @@ const usageBudget = (() => {
       const step=boundFormat.format(field.step);
       return tr('Допустимый шаг — '+step+'.','Use increments of '+step+'.');
     }
+    if (field===volumeField) return tr(
+      'Свыше 2 млрд частей SMS или MMS в месяц нужен индивидуальный тариф Telnyx.',
+      'Over 2 billion SMS or MMS parts per month requires a custom Telnyx quote.');
     if (field===overflowField) return tr(
       'Годовая сумма слишком велика для точного расчёта в центах. Уменьшите значение.',
       'The annual total is too large to calculate to the cent. Reduce this value.');
@@ -161,9 +166,19 @@ const usageBudget = (() => {
   };
   const rates = {ai:$('extraAiRate'), phone:$('extraSupportRate')};
   const manual = new Set();
+  const retained = new Set();
+  let previousScope;
   let checkLegacyRates=false;
   const value = id => $(id).valueAsNumber;
-  const usd = n => dollarsAndCents.format(n);
+  // Reconcile exact half cents after floating-point multiplications, including
+  // negative Growth adjustments. Keep all traffic and token costs unrounded.
+  function usageCents(amount,reserve=0) {
+    const cents=Math.abs(amount)*(100+reserve);
+    const tolerance=Math.min(0.0001,Number.EPSILON*cents*4);
+    const rounded=Math.round(cents+tolerance);
+    return amount<0 && rounded ? -rounded : rounded;
+  }
+  const usd = n => dollarsAndCents.format(usageCents(n)/100);
   const row = (label,amount) => '<div><span>'+label+'</span><b>'+amount+'</b></div>';
   const defaults = Object.fromEntries(controls.map(el=>[el.id,el.type==='checkbox'?el.checked:el.value]));
   // Automatic fields display real values. Store only overrides, including an explicit zero.
@@ -176,7 +191,7 @@ const usageBudget = (() => {
     for (const el of autoFields) if (container.contains(el)) countOverrides.delete(el);
   }
   const plans = {ai:'OpenAI', phone:'Telnyx'};
-  const custom = key => manual.has(key);
+  const custom = key => manual.has(key) || retained.has(key);
   const calendarMode = () => $('aiMode').value==='calendar';
   function showAiMode() {
     const calendar=calendarMode();
@@ -192,7 +207,7 @@ const usageBudget = (() => {
       else if (el.hasAttribute('data-auto') && !countOverrides.has(el)) inputs[el.id]='';
       else inputs[el.id]=el.validity.valid?el.value:defaults[el.id];
     }
-    return {schema:4,manual:[...manual],inputs};
+    return {schema:6,manual:[...manual],retained:[...retained],inputs};
   }
   function readInputs(saved) {
     const inputs={...saved?.inputs};
@@ -224,7 +239,10 @@ const usageBudget = (() => {
   function restore(saved, preserve=false, overrides=[]) {
     const inputs=readInputs(saved);
     const legacy=!!saved?.inputs && (saved.schema??1)<4;
-    checkLegacyRates=legacy && preserve;
+    checkLegacyRates=preserve && !!saved?.inputs && (saved.schema??1)<6;
+    if (inputs.aiMode==='calendar' && inputs.aiRequests==='2184' && (saved?.schema??1)<5) {
+      delete inputs.aiRequests;
+    }
     if (legacy) {
       // Old linked deals used enrollment, 25 per class and 50 per role.
       for (const {id} of channels) {
@@ -254,6 +272,8 @@ const usageBudget = (() => {
       inputs.aiImages='0';
     }
     manual.clear();
+    retained.clear();
+    previousScope=undefined;
     countOverrides.clear();
     for (const el of controls) {
       const v = inputs[el.id] ?? defaults[el.id];
@@ -268,15 +288,16 @@ const usageBudget = (() => {
     showAiMode();
     for (const [key,input] of Object.entries(rates)) {
       if (saved ? saved.manual?.includes(key) : preserve || overrides.includes(input) || !isOldDefault(input)) manual.add(key);
+      else if (preserve && saved?.retained?.includes(key)) retained.add(key);
     }
     // Keep agreed prices when an older model used different assumptions.
     if (customTokens || (preserve && inputs.aiIn!=null)) {
       const previous=readDecimal(rates.ai.id);
-      if (Number.isFinite(previous) && Math.round(previous*100)!==aiCents(aiForecast().cost)) manual.add('ai');
+      if (Number.isFinite(previous) && Math.round(previous*100)!==withReserve(aiForecast().cost)) manual.add('ai');
     }
   }
   function isOldDefault(input) {
-    return input.value===input.defaultValue || (input===rates.ai ? [3.24,20,25] : [30,50]).includes(readDecimal(input.id));
+    return input.value===input.defaultValue || (input===rates.ai ? [3.24,10,20,25] : [30,50,59.32]).includes(readDecimal(input.id));
   }
   function reset() {
     restore({});
@@ -316,13 +337,19 @@ const usageBudget = (() => {
     return {staff,teachers,students,parents:students};
   }
   function syncAi(schools,{staff,students}) {
+    // In monthly mode an unfinished, hidden calendar edit must not distort the mix.
+    const setting=(field,fallback=Number(field.defaultValue))=>
+      field.disabled && (!field.validity.valid || !Number.isFinite(field.valueAsNumber))?fallback:field.valueAsNumber;
     // Retain the exact daily means for billing, including very small schools.
     const daily=(id,people,percent)=>{
       const field=$(id), mean=people*percent/(100*schools);
       suggest(field,Number(mean.toFixed(2)));
-      return countOverrides.has(field)?field.valueAsNumber:mean;
+      return countOverrides.has(field)?setting(field,mean):mean;
     };
     const forecast={
+      days:setting($('aiDays')),
+      questions:setting($('aiQuestions')),
+      screens:setting($('aiScreens')),
       active:daily('aiStaff',staff,activity.staff),
       work:daily('aiSiteWork',students,activity.work),
       off:daily('aiSiteOff',students,activity.off)
@@ -336,7 +363,10 @@ const usageBudget = (() => {
         !work && activity.work+tr(' в рабочий день',' per workday'),
         !off && activity.off+tr(' в нерабочий день',' per non-workday')
       ].filter(Boolean).join(tr(' и ',' and '))+'.';
-    $('aiLoadAuto').hidden=!(work || off || countOverrides.has($('aiStaff')));
+    const totals=annualChat(forecast);
+    const monthly=Math.round((totals.staffYear+totals.siteYear)/12);
+    if (Number.isFinite(monthly)) suggest($('aiRequests'),monthly);
+    $('aiLoadAuto').hidden=!autoFields.some(el=>$('usageAi').contains(el) && countOverrides.has(el));
     return forecast;
   }
   function syncRecipients(schools,counts) {
@@ -361,7 +391,7 @@ const usageBudget = (() => {
         reaches.set(reach,auto?planned[key]:reach.valueAsNumber*sites);
         if (!disabled && !auto) hasFixed=true;
         const description=key==='role' && teacherRole?audiences.teachers+' · '+nf.format(counts.teachers)+tr(' всего',' total'):
-          key==='school'?tr('В среднем','Average'):'';
+          planned[key]%sites?nf.format(planned[key])+tr(' всего',' total'):key==='school'?tr('В среднем','Average'):'';
         $('hint-'+id+'-'+key).textContent=auto?description:tr('Вручную','Manual');
       }
       $('reachAuto-'+id).hidden=!hasFixed;
@@ -374,16 +404,21 @@ const usageBudget = (() => {
   function traffic(schools,reaches) {
     const totals={};
     for(const {id,name} of channels) {
-      const result={runs:0,sent:0};
+      const result={runs:0,sent:0,largest:0};
       for(const [key] of groups){
         const sites=key==='district'?1:schools;
         const reach=$(fieldId(id,key,0));
         if (reach.disabled) continue;
         const frequency=value(fieldId(id,key,1));
         const recipients=reaches.get(reach) ?? reach.valueAsNumber*sites;
-        if(key==='district') result.district=recipients;
-        result.sent+=recipients*frequency;
-        if(recipients) result.runs+=sites*frequency;
+        if(key==='district') result.district=frequency>0 ? recipients : 0;
+        const sends=recipients*frequency;
+        result.sent+=sends;
+        if (sends>result.largest) {
+          result.largest=sends;
+          result.source=reach;
+        }
+        result.runs+=Math.min(sites,recipients)*frequency;
       }
       totals[id]=result;
       $('runs-'+id).textContent=nf.format(result.runs);
@@ -400,69 +435,115 @@ const usageBudget = (() => {
 
   function showTraffic(totals) {
     const link=$('audioPlan').value==='link';
-    const segments=totals.sms.sent*value('parts')+(link?totals.audio_sms.sent:0);
+    const parts=value('parts');
+    const segments=totals.sms.sent*parts+(link?totals.audio_sms.sent:0);
     const media=totals.mms.sent+(link?0:totals.audio_sms.sent);
-    const recorded=totals.call.sent*value('recordMinutes');
-    const spoken=totals.tts.sent*value('callMinutes');
-    const minutes=recorded+spoken;
-    const baseSms=.004, baseMms=.015, minute=.002+.005;
-    const smsRate=baseSms+value('carrierFee'), mmsRate=baseMms+value('mmsFee');
-    const sms=segments*smsRate, mms=media*mmsRate, voice=minutes*minute;
+    // US local outbound parts per month, priced progressively by channel.
+    // https://telnyx.com/pricing/messaging — widths in millions, rates in $0.0001.
+    const tiers=[[100,40,150],[150,20,135],[250,15,110],[500,10,100],[1000,5,90]];
+    const maxParts=tiers.reduce((sum,[width])=>sum+width,0)*1e6;
+    if (segments>maxParts || media>maxParts) {
+      const sources=[];
+      if (segments>maxParts) sources.push([totals.sms,parts]);
+      if (media>maxParts) sources.push([totals.mms,1]);
+      if ((link?segments:media)>maxParts) sources.push([totals.audio_sms,1]);
+      sources.sort(([a,n],[b,m])=>b.largest*m-a.largest*n);
+      return {volumeError:sources[0][0].source};
+    }
+    function networkCost(count,column) {
+      let price=0;
+      for (const tier of tiers) {
+        const units=Math.min(count,tier[0]*1e6);
+        price+=units*tier[column];
+        count-=units;
+        if (!count) break;
+      }
+      return price/10000;
+    }
+    const baseSms=networkCost(segments,1), baseMms=networkCost(media,2);
+    const sms=baseSms+segments*value('carrierFee'), mms=baseMms+media*value('mmsFee');
+    // US calls use 60/60 billing, but occupy a line for the actual duration.
+    // Telnyx service terms §12.1 add one cent per call of six seconds or less.
+    const minute=.002+.005, windowTime=value('windowMinutes');
+    function voiceRun(run,duration) {
+      const tenths=Math.round(duration*10);
+      const billed=run.sent*Math.ceil(tenths/10);
+      const shortFee=tenths<=1 ? run.sent*.01 : 0;
+      const concurrent=Math.min(run.district,Math.ceil(run.district*tenths/(10*windowTime)));
+      return {billed,shortFee,concurrent,cost:billed*minute+shortFee};
+    }
+    const recorded=voiceRun(totals.call,value('recordMinutes'));
+    const spoken=voiceRun(totals.tts,value('callMinutes'));
+    const minutes=recorded.billed+spoken.billed;
+    const voice=minutes*minute, shortFee=recorded.shortFee+spoken.shortFee;
     const speech=totals.tts.sent*value('ttsChars')*.000006;
     if(currentChannel) {
       const id=currentChannel.id;
-      const costs={sms:totals.sms.sent*value('parts')*smsRate,
-        audio_sms:totals.audio_sms.sent*(link?smsRate:mmsRate), call:recorded*minute,
-        tts:spoken*minute+speech,mms:totals.mms.sent*mmsRate};
-      const callTime=tr('Минут связи за месяц — ','Monthly call minutes — ');
-      const notes={sms:tr('Частей SMS за месяц — ','Monthly SMS segments — ')+nf.format(totals.sms.sent*value('parts')),
+      // Allocate the channel's volume price proportionally, including audio sends.
+      const smsRate=segments?sms/segments:0, mmsRate=media?mms/media:0;
+      const costs={sms:totals.sms.sent*parts*smsRate,
+        audio_sms:totals.audio_sms.sent*(link?smsRate:mmsRate), call:recorded.cost,
+        tts:spoken.cost+speech,mms:totals.mms.sent*mmsRate};
+      const callTime=tr('Оплачиваемых минут за месяц — ','Monthly billed minutes — ');
+      const notes={sms:tr('Частей SMS за месяц — ','Monthly SMS segments — ')+nf.format(totals.sms.sent*parts),
         audio_sms:tr('Плановая оценка. Способ доставки зависит от настроек сервиса.',
           'Estimate only. Delivery depends on your service settings.'),
-        call:tr('Готовая запись · ','Recording · ')+callTime+nf.format(recorded),
-        tts:callTime+nf.format(spoken)+tr(' · Озвучка — ',' · Text-to-speech — ')+usd(speech),
+        call:tr('Готовая запись · ','Recording · ')+callTime+nf.format(recorded.billed),
+        tts:callTime+nf.format(spoken.billed)+tr(' · Озвучка — ',' · Text-to-speech — ')+usd(speech),
         mms:tr('Одна отправка — одно MMS с изображением.','Each send counts as one picture MMS.')};
       $('channelAmount').textContent=tr('Отправок в месяц — ','Monthly sends — ')+nf.format(totals[id].sent);
-      $('channelNote').textContent=notes[id]+tr(' · До скидок и резерва — ',' · Before discounts and reserve — ')+usd(costs[id]);
+      $('channelNote').textContent=notes[id]+tr(' · До Growth и резерва — ',' · Before Growth and reserve — ')+usd(costs[id]);
     }
-    const contacts=totals.sms.district, windowTime=value('windowMinutes');
+    const audio=totals.audio_sms.district;
+    const contacts=Math.max(totals.sms.district,link?audio:0);
+    const peakSegments=Math.max(totals.sms.district*parts,link?audio:0);
+    const peakMedia=Math.max(totals.mms.district,link?0:audio);
     const calls=Math.max(totals.call.district,totals.tts.district);
-    const concurrent=Math.max(totals.call.district*Math.min(1,value('recordMinutes')/windowTime),
-      totals.tts.district*Math.min(1,value('callMinutes')/windowTime));
+    const callsPerSecond=Math.ceil(calls/(60*windowTime));
+    // A single scheduled broadcast cannot establish the account's monthly 95th percentile.
+    $('cpsNote').hidden=callsPerSecond<=5;
+    const concurrent=Math.max(recorded.concurrent,spoken.concurrent);
     $('capacity').innerHTML=row(tr('Получатели SMS','SMS recipients'),nf.format(contacts))+
-      row(tr('Частей SMS в секунду','SMS segments per second'),nf.format(Math.ceil(contacts*value('parts')/(60*windowTime))))+
-      row(tr('Звонков в секунду','Calls per second'),nf.format(Math.ceil(calls/(60*windowTime))))+
-      row(tr('Одновременные звонки','Concurrent calls'),nf.format(Math.ceil(concurrent)));
-    return {sms,mms,voice,speech,minutes,eligible:segments*baseSms+media*baseMms+voice};
+      row(tr('Частей SMS в секунду','SMS segments per second'),nf.format(Math.ceil(peakSegments/(60*windowTime))))+
+      row(tr('MMS в секунду','MMS per second'),nf.format(Math.ceil(peakMedia/(60*windowTime))))+
+      row(tr('Звонков в секунду','Calls per second'),nf.format(callsPerSecond))+
+      row(tr('Одновременные звонки','Concurrent calls'),nf.format(concurrent));
+    return {sms,mms,voice,shortFee,speech,minutes,eligible:baseSms+baseMms+voice};
   }
 
   // Forecast paid questions only. The daily token limits are guidance, not consumption.
   const inputTokens=2000, outputTokens=500, imageTokens=2500;
+  const inputRate=.10/1e6, textRequestCost=inputTokens*inputRate+outputTokens*.50/1e6;
   const plural=new Intl.PluralRules(language);
   function tokenCount(n) {
     const form=plural.select(Math.round(n));
     return nf.format(n)+' '+tr({one:'токен',few:'токена'}[form] || 'токенов',form==='one'?'token':'tokens');
   }
-  function showAiLimits(perPerson=0, staffTotal=0, siteWork=0, siteOff=0) {
+  function showAiLimits(days,perPerson,staffTotal,siteWork,siteOff,staffRequest) {
     const limit=id=>invalidField($(id)) ? null : value(id);
     const progress=(load,cap)=>nf.format(load)+(cap ? tr(' из ',' of ')+nf.format(cap) : cap===0 ? tr(' · без лимита',' · unlimited') : '');
-    const group=(type,rows,individual,total)=>{
+    const group=(type,rows,individual,total,request)=>{
       const personal=limit(type+'Limit'), shared=limit(type+'TotalLimit');
       const warnings=[];
       if (shared && personal>shared) warnings.push(tr(
         'Личный лимит выше общего. Доступно не более '+tokenCount(shared)+' в сутки.',
         'The individual limit exceeds the shared limit of '+tokenCount(shared)+' per day.'));
-      if (personal && individual>personal) warnings.push(type==='aiStaff'
-        ? tr('Прогноз на сотрудника выше личного лимита.','Expected usage per staff member exceeds the individual limit.')
-        : tr('На один вопрос с ответом нужно около '+nf.format(individual)+' токенов.',
-          'One question and answer use about '+tokenCount(individual)+'.'));
-      if (shared && total>shared) warnings.push(tr(
-        'Прогноз выше общего лимита на '+tokenCount(total-shared)+' в сутки.',
-        'Expected usage exceeds the shared limit by '+tokenCount(total-shared)+' per day.'));
+      if (personal && Math.round(individual)>personal) warnings.push(tr(
+        'Прогноз на сотрудника выше личного лимита.','Expected usage per staff member exceeds the individual limit.'));
+      const excess=Math.round(total)-shared;
+      if (shared && excess>0) warnings.push(tr(
+        'Прогноз выше общего лимита на '+tokenCount(excess)+' в сутки.',
+        'Expected usage exceeds the shared limit by '+tokenCount(excess)+' per day.'));
+      // Even a fraction of a question per day requires one full request when it occurs.
+      if (total>0 && ((personal && personal<request && Math.round(individual)<=personal) ||
+          (shared && shared<request && excess<=0))) warnings.push(tr(
+        'На один вопрос с ответом нужно в среднем '+tokenCount(request)+'.',
+        'One question and answer use about '+tokenCount(request)+'.'));
       return rows.map(([label,load,cap=shared])=>row(label,progress(load,cap))).join('')+
         '<small id="'+type+'LimitNote"'+(warnings.length?'':' hidden=""')+'>'+warnings.join(' ')+'</small>';
     };
-    const work=calendarMode() && value('aiDays')>0;
-    const off=calendarMode() && value('aiDays')<365;
+    const work=days>0;
+    const off=days!=null && days<365;
     const staffRows=work ? [[tr('Сотрудник · рабочий день','Per staff member · workday'),perPerson,limit('aiStaffLimit')],
       [tr('Все сотрудники · рабочий день','All staff · workday'),staffTotal]] : [];
     const siteRows=[];
@@ -470,39 +551,49 @@ const usageBudget = (() => {
     if (off) siteRows.push([tr('Сайт · нерабочий день','Website · non-workday'),siteOff]);
     // Visitor traffic is aggregate. Only a single question can be attributed to an individual.
     const sitePeak=Math.max(siteWork,siteOff);
-    const rows=group('aiStaff',staffRows,perPerson,staffTotal)+
-      group('aiVisitor',siteRows,sitePeak?inputTokens+outputTokens:0,sitePeak);
+    const rows=group('aiStaff',staffRows,perPerson,staffTotal,staffRequest)+
+      group('aiVisitor',siteRows,0,sitePeak,inputTokens+outputTokens);
     const box=$('aiLimitRows');
     if (box.innerHTML!==rows) box.innerHTML=rows;
   }
-  function chatForecast(daily) {
-    const input=inputTokens, output=outputTokens;
-    const unit=(input*.10+output*.50)/1e6;
-    if (!calendarMode()) {
-      const monthly=value('aiRequests');
-      showAiLimits();
-      $('aiMethod').textContent=tr('К расходам на чат и переводы добавляем резерв и округляем ставку вверх до цента.',
-        'We add the reserve to chat and translation costs, then round up to the nearest cent.');
-      return {monthly, cost:monthly*unit};
-    }
-    const days=value('aiDays'), off=365-days;
-    const staff=daily?.active??value('aiStaff'), questions=value('aiQuestions');
+  function annualChat(daily) {
+    const days=daily?.days??value('aiDays'), off=365-days;
+    const staff=daily?.active??value('aiStaff'), questions=daily?.questions??value('aiQuestions');
     const workDay=daily?.work??value('aiSiteWork'), dayOff=daily?.off??value('aiSiteOff');
     const staffYear=days*staff*questions;
     const siteYear=days*workDay+off*dayOff;
-    const extraInput=imageTokens*value('aiScreens')/100;
-    const annualCost=(staffYear+siteYear)*unit+staffYear*extraInput*.10/1e6;
+    return {days,off,staff,questions,workDay,dayOff,staffYear,siteYear};
+  }
+  function chatForecast(daily) {
+    const {days,off,staff,questions,workDay,dayOff,staffYear,siteYear}=annualChat(daily);
+    // Until edited, the monthly field is a rounded display of the same forecast.
+    // A manual volume scales requests, retaining the staff and screenshot shares.
+    const edited=!calendarMode() && countOverrides.has($('aiRequests'));
+    const average=(staffYear+siteYear)/12;
+    const monthly=edited?value('aiRequests'):average;
+    const scale=edited?(average>0?monthly/average:0):1;
+    const noMix=edited && !average;
+    const extraInput=imageTokens*(daily?.screens??value('aiScreens'))/100;
+    const cost=monthly*textRequestCost+staffYear/12*scale*extraInput*inputRate;
     $('aiDaysOff').textContent=tr('Каникулы, праздники и выходные — '+off+' дн.',
       'School breaks, holidays and weekends — '+off+(off===1?' day.':' days.'));
     const annualQuestions=tr('· вопросов за год — ','· annual questions — ');
     $('aiStaffTotal').textContent=annualQuestions+nf.format(staffYear);
     $('aiSiteTotal').textContent=annualQuestions+nf.format(siteYear);
-    $('aiMethod').textContent=tr(
-      'Расходы на чат за год делим на 12, прибавляем переводы за месяц и добавляем резерв. Ставку округляем вверх до целого доллара.',
-      'We divide annual chat costs by 12, add monthly translation costs and apply the reserve. We round the rate up to the nearest dollar.');
-    const perPerson=staffYear?questions*(input+output+extraInput):0;
-    showAiLimits(perPerson,staff*perPerson,days?workDay*(input+output):0,off?dayOff*(input+output):0);
-    return {monthly:(staffYear+siteYear)/12, cost:annualCost/12};
+    const method=noMix?tr(
+      'В календаре нет запросов. Считаем только текст без разбивки по дням.',
+      'The calendar has no requests. We estimate text only, with no daily breakdown.'):
+      edited?tr(
+        'Распределяем запросы по календарю, сохраняя доли сотрудников и скриншотов.',
+        'We scale the calendar forecast, keeping the same staff and screenshot shares.'):
+      tr('Берём среднее за месяц по календарю без округления, включая скриншоты.',
+        'We use the unrounded monthly average from the calendar, including screenshots.');
+    $('aiMethod').textContent=method+tr(' К чату и переводам добавляем резерв один раз.',
+      ' The reserve applies once to chat and translations.');
+    const tokens=inputTokens+outputTokens;
+    const perPerson=staffYear?questions*scale*(tokens+extraInput):0;
+    showAiLimits(noMix?null:days,perPerson,staff*perPerson,days?workDay*scale*tokens:0,off?dayOff*scale*tokens:0,tokens+extraInput);
+    return {monthly,cost};
   }
 
   function aiForecast(daily) {
@@ -513,46 +604,54 @@ const usageBudget = (() => {
     return {monthly:chat.monthly,chat:chat.cost,images,cost:chat.cost+images};
   }
 
-  const withReserve=amount=>Math.ceil(amount*(100+value('bufferPct'))-1e-8);
-  function aiCents(cost) {
-    const cents=withReserve(cost);
-    return calendarMode()?Math.ceil(cents/100)*100:cents;
+  // Apply the reserve once, then price each school to the nearest USD cent.
+  function withReserve(amount) {
+    return usageCents(amount,value('bufferPct'));
   }
-  let scenarios;
-  function calculate(schools,reaches,daily) {
-    const delivery=showTraffic(traffic(schools,reaches));
-    const numbers=$('senderPlan').value==='district'?1:schools;
-    const campaigns=$('senderPlan').value==='independent'?schools:1;
+  function calculateAi(schools,daily) {
     const ai=aiForecast(daily);
-    const phone=rental(numbers)+numbers*.10+campaigns*10;
-    const regular=delivery.sms+delivery.mms+delivery.voice+delivery.speech+phone+value('otherTel');
-    const eligible=delivery.eligible+rental(numbers);
-    const growth=regular-eligible+Math.max(2000,eligible*.85);
     const reserve=value('bufferPct');
-    const phoneCents=amount=>withReserve(amount/schools);
-    const tel=$('growth').checked?growth:regular;
-    const quote={ai:aiCents(ai.cost),phone:phoneCents(tel)};
-    scenarios=[
-      [tr('Telnyx · оплата по объёму','Telnyx · pay as you go'),phoneCents(regular)],
-      ['Telnyx Growth',phoneCents(growth)]
-    ];
+    const cents=withReserve(ai.cost);
     $('aiBreakdown').innerHTML=row(tr('Запросов в чате за год на школу','Annual chat requests per school'),nf.format(ai.monthly*12))+
       row(tr('Чат · запросов в месяц — ','Chat · monthly requests — ')+nf.format(ai.monthly),usd(ai.chat))+
       row(tr('Перевод изображений за месяц','Monthly image translations'),usd(ai.images))+
       row(tr('Расходы на школу в месяц','Monthly cost per school'),usd(ai.cost))+
-      row(tr('С резервом '+reserve+'%','With '+reserve+'% reserve'),usd(ai.cost*(100+reserve)/100));
+      row(tr('С резервом '+reserve+'%','With '+reserve+'% reserve'),usd(cents/100));
     $('aiImageBreakdown').innerHTML=row(tr('На школу за месяц','Per school per month'),usd(ai.images))+
       row(tr('На школу за год','Per school per year'),usd(ai.images*12))+
       (schools===1?'':row(tr('Все школы за месяц','All schools per month'),usd(ai.images*schools))+
         row(tr('Все школы за год','All schools per year'),usd(ai.images*schools*12)));
+    return cents;
+  }
+  let scenarios;
+  function calculateTel(schools,reaches) {
+    const delivery=showTraffic(traffic(schools,reaches));
+    if (delivery.volumeError) return {cents:0,volumeError:delivery.volumeError};
+    const numbers=$('senderPlan').value==='district'?1:schools;
+    const campaigns=$('senderPlan').value==='independent'?schools:1;
+    const numberCost=rental(numbers)+numbers*.10, campaignCost=campaigns*10;
+    const regular=delivery.sms+delivery.mms+delivery.voice+delivery.shortFee+delivery.speech+numberCost+campaignCost+value('otherTel');
+    const eligible=delivery.eligible+rental(numbers);
+    const growth=regular-eligible+Math.max(2000,eligible*.85);
+    const tel=$('growth').checked?growth:regular;
+    const phoneCents=amount=>withReserve(amount/schools);
+    scenarios=[
+      [tr('Telnyx · оплата по объёму','Telnyx · pay as you go'),phoneCents(regular)],
+      ['Telnyx Growth',phoneCents(growth)]
+    ];
     $('trafficTotals').innerHTML=row('SMS',usd(delivery.sms))+row('MMS',usd(delivery.mms))+
-      row(tr('Звонки · ','Calls · ')+nf.format(Math.ceil(delivery.minutes))+tr(' мин',' min'),usd(delivery.voice))+
-      row(tr('Озвучка','Text-to-speech'),usd(delivery.speech))+row(tr('Номера и кампании','Numbers and campaigns'),usd(phone))+
+      row(tr('Звонки · ','Calls · ')+nf.format(delivery.minutes)+tr(' опл. мин',' billed min'),usd(delivery.voice))+
+      (delivery.shortFee?row(tr('Звонки до 6 секунд включительно · доплата','Calls of 6 seconds or less · surcharge'),usd(delivery.shortFee)):'')+
+      row(tr('Озвучка','Text-to-speech'),usd(delivery.speech))+
+      row(tr('Номера с SMS/MMS · ','SMS/MMS numbers · ')+nf.format(numbers),usd(numberCost))+
+      row(tr('Кампании 10DLC · ','10DLC campaigns · ')+nf.format(campaigns),usd(campaignCost))+
       (value('otherTel')?row(tr('Другие расходы','Other costs'),usd(value('otherTel'))):'')+
-      ($('growth').checked?row(tr('Разница по Growth','Growth plan adjustment'),usd(growth-regular)):'');
+      ($('growth').checked?row(tr('Разница по Growth','Growth plan adjustment'),usd(growth-regular)):'')+
+      row(tr('Расходы за месяц','Monthly cost'),usd(tel))+
+      row(tr('На школу до резерва','Per school before reserve'),usd(tel/schools))+
+      row(tr('На школу с резервом ','Per school with reserve · ')+value('bufferPct')+'%',usd(phoneCents(tel)/100));
     $('poolNote').hidden=numbers<50 || campaigns!==1;
-    $('telBreakdown').textContent=tr('Весь округ · ','Districtwide · ')+usd(tel)+tr(' в месяц до резерва',' per month before reserve');
-    return quote;
+    return {cents:phoneCents(tel),volumeError:null};
   }
   function compare({selected,invalid,schools,config,rate,extrasMonthlyCents,extrasAnnualCents}) {
     const district=DISTRICTS.find(d=>d.id===$('district').value);
@@ -589,8 +688,9 @@ const usageBudget = (() => {
   function overflowSource({ai,phone},schools,reaches) {
     const safe=cents=>Number.isSafeInteger(cents*schools*12);
     if (safe(ai+phone)) return null;
-    if (safe(ai) && safe(phone) && (manual.size || !$('extraAi').checked || !$('extraSupport').checked)) return null;
+    if (safe(ai) && safe(phone) && (custom('ai') || custom('phone') || !$('extraAi').checked || !$('extraSupport').checked)) return null;
     if (!safe(ai) || (safe(phone) && ai>=phone)) {
+      if (!calendarMode() && value('aiRequests')*textRequestCost>value('aiImagePrice')*value('aiImages')) return $('aiRequests');
       return value('aiImagePrice')>value('aiImages')?$('aiImagePrice'):$('aiImages');
     }
     let largest=0, source=null;
@@ -609,30 +709,47 @@ const usageBudget = (() => {
   }
   function update(schools,students) {
     // A change to any factor, including school count, can resolve a prior overflow.
+    if (volumeField) {
+      volumeField.setCustomValidity('');
+      volumeField=null;
+    }
     if (overflowField) {
       overflowField.setCustomValidity('');
       overflowField=null;
     }
+    const scope=[$('district').value,schools,students].join('|');
+    if (previousScope && previousScope!==scope) retained.clear();
+    previousScope=scope;
     const counts=syncPopulation(schools,students);
     const daily=syncAi(schools,counts);
     const reaches=syncRecipients(schools,counts);
-    let bad=firstError(pricingControls);
+    const common=firstError(sharedControls);
+    const errors={ai:firstError(aiControls) || common,phone:firstError(telControls) || common};
     scenarios=null;
-    let quote=bad?null:calculate(schools,reaches,daily);
-    if (quote) overflowField=overflowSource(quote,schools,reaches);
+    const tel=errors.phone ? null : calculateTel(schools,reaches);
+    if (tel?.volumeError) {
+      volumeField=errors.phone=tel.volumeError;
+      volumeField.setCustomValidity(validationText(volumeField));
+    }
+    const quote={
+      ai:errors.ai?0:calculateAi(schools,daily),
+      phone:tel?.cents ?? 0
+    };
+    overflowField=overflowSource(quote,schools,reaches);
     if (overflowField) {
-      bad=overflowField;
-      bad.setCustomValidity(validationText(bad));
-      quote=scenarios=null;
+      const key=aiControls.includes(overflowField)?'ai':'phone';
+      errors[key]=overflowField;
+      overflowField.setCustomValidity(validationText(overflowField));
+      if (key==='phone') scenarios=null;
     }
     for (const tab of tabs) tab.classList.toggle('has-error',!!pane(tab).querySelector(':invalid'));
     for (const details of box.querySelectorAll('details')) details.classList.toggle('has-error',!!details.querySelector(':invalid'));
     for (const editor of editors) {
       const button=$('channel-'+editor.dataset.channel);
-      const error=!!bad && !!editor.querySelector(':invalid');
+      const error=!!editor.querySelector(':invalid');
       button.classList.toggle('has-error',error);
       button.setAttribute('aria-invalid',String(error));
-      if(bad) {
+      if(errors.phone) {
         button.removeAttribute('aria-label');
         $('runs-'+editor.dataset.channel).textContent='—';
         $('sent-'+editor.dataset.channel).textContent=error?tr('Ошибка','Error'):'—';
@@ -642,41 +759,58 @@ const usageBudget = (() => {
     if (checkLegacyRates) {
       for (const [key,input] of Object.entries(rates)) {
         const cents=Math.round(readDecimal(input.id)*100);
-        if (Number.isFinite(cents) && cents!==quote?.[key]) manual.add(key);
+        if (!custom(key) && $(input.id.replace('Rate','')).checked && Number.isFinite(cents) && cents!==quote[key]) retained.add(key);
       }
       checkLegacyRates=false;
     }
-    const auto=Object.keys(rates).filter(key=>!custom(key));
-    const invalid=bad && auto.some(key=>$(rates[key].id.replace('Rate','')).checked);
+    const bad=Object.keys(rates).find(key=>errors[key] && !custom(key) && $(rates[key].id.replace('Rate','')).checked);
     $('usageBadge').textContent=bad?tr('Проверьте нагрузку','Check usage'):
       (manual.size?tr('Вручную · ','Manual · ')+[...manual].map(k=>plans[k]).join(', '):
+        retained.size?tr('Из расчёта · ','Saved rate · ')+[...retained].map(k=>plans[k]).join(', '):
         tr('Резерв '+value('bufferPct')+'%',value('bufferPct')+'% reserve'));
     for(const [key,input] of Object.entries(rates)){
-      if (!custom(key)) input.value=quote?(quote[key]/100).toFixed(2):'';
+      if (!custom(key)) input.value=errors[key]?'':(quote[key]/100).toFixed(2);
       const on=$(input.id.replace('Rate','')).checked;
       const label=on?rateMoney(readDecimal(input.id))+tr(' за школу в месяц',' per school per month'):tr('отключён','off');
-      $(key+'Plan').textContent=(key==='phone'?'Telnyx · ':'')+label+(custom(key)?tr(' · вручную',' · manual'):'');
+      $(key+'Plan').textContent=(key==='phone'?'Telnyx · ':'')+label+
+        (manual.has(key)?tr(' · вручную',' · manual'):retained.has(key)?tr(' · из расчёта',' · saved'):'');
       const button=$(key+'Auto');
-      button.hidden=!custom(key) || !quote;
+      button.hidden=!custom(key) || !!errors[key];
       if(!button.hidden) button.textContent=tr('Применить расчётную ставку '+plans[key],
         'Apply estimated '+plans[key]+' rate')+' · '+usd(quote[key]/100);
     }
-    for(const id of ['aiBreakdown','aiImageBreakdown','aiLimitRows','aiDaysOff','aiStaffTotal','aiSiteTotal','channelAmount','channelNote','trafficTotals','telBreakdown','capacity']) $(id).hidden=!!bad;
-    return invalid?bad:null;
+    for(const id of ['aiBreakdown','aiImageBreakdown','aiLimitRows','aiDaysOff','aiStaffTotal','aiSiteTotal','aiMethod']) $(id).hidden=!!errors.ai;
+    if (errors.phone) $('cpsNote').hidden=$('poolNote').hidden=true;
+    for(const id of ['channelAmount','channelNote','trafficTotals','capacity']) $(id).hidden=!!errors.phone;
+    return bad?errors[bad]:null;
   }
   for(const [key,input] of Object.entries(rates)){
-    input.addEventListener('input',()=>manual.add(key));
-    $(key+'Auto').onclick=()=>{manual.delete(key);input.dispatchEvent(new Event('rate:auto'));render();};
+    let prior;
+    input.addEventListener('focus',()=>{
+      if (Number.isFinite(readDecimal(input.id))) prior={manual:manual.has(key),retained:retained.has(key)};
+    });
+    input.addEventListener('input',event=>{
+      if (event.detail?.restore && prior) {
+        if (!prior.manual) manual.delete(key);
+        if (prior.retained) retained.add(key);
+      } else {
+        retained.delete(key);
+        manual.add(key);
+      }
+    });
+    $(key+'Auto').onclick=()=>{retained.delete(key);manual.delete(key);input.dispatchEvent(new Event('rate:auto'));render();};
   }
   $('district').addEventListener('change',()=>countOverrides.clear(),true);
-  $('staffAuto').onclick=()=>{countOverrides.delete($('staffCount'));render();};
-  $('aiLoadAuto').onclick=()=>{resetCounts($('aiCalendar'));render();};
+  $('staffAuto').onclick=()=>{countOverrides.delete($('staffCount'));retained.clear();render();};
+  $('aiLoadAuto').onclick=()=>{resetCounts($('usageAi'));retained.delete('ai');render();};
   for (const editor of editors) {
     const id=editor.dataset.channel;
     $('audience-'+id).oninput=()=>resetCounts(editor);
-    $('reachAuto-'+id).onclick=()=>{resetCounts(editor);render();};
+    $('reachAuto-'+id).onclick=()=>{resetCounts(editor);retained.delete('phone');render();};
   }
   box.addEventListener('input',({target})=>{
+    if (sharedControls.includes(target)) retained.clear();
+    else if (!$('aiLimits').contains(target) && target.id!=='windowMinutes') retained.delete(aiControls.includes(target)?'ai':'phone');
     if (target.hasAttribute('data-auto')) countOverrides.add(target);
     render();
   });

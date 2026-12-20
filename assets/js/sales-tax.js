@@ -4,7 +4,7 @@
 const salesTax = (() => {
   const annual = $('annualTax');
   const invoice = $('invoiceTax');
-  const keys = ['taxLicense', ...services.map(item => item.toggle.id)];
+  const keys = ['taxLicense', ...services.map(item => item.toggle.id), 'extraDistrictApi'];
   const mode = $('taxMode');
   const boxes = annual.querySelector('.tax-items');
   for (const key of keys) {
@@ -102,7 +102,9 @@ const salesTax = (() => {
     row(t(result.pending ? 'taxAnnualNet' : result.rate ? 'taxAnnual' : 'taxAnnualZero'), result.error ? NaN : result.total);
   }
   function capture() {
-    return {mode:mode.value, taxable:Object.fromEntries(inputs.map(box=>[box.dataset.taxKey, box.checked]))};
+    // Keep the original deal key for documents issued before district setup was available.
+    const saved=inputs.filter(box=>box.dataset.taxKey!=='extraDistrictApi' || hostingBudget.requiresSetup);
+    return {mode:mode.value, taxable:Object.fromEntries(saved.map(box=>[box.dataset.taxKey, box.checked]))};
   }
   function restore(state) {
     if (!state || !Array.from(mode.options).some(option=>option.value===state.mode)) return;

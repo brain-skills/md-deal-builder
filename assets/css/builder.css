@@ -3,6 +3,9 @@
 .deployment-estimate,.deployment-plan {display:grid;align-items:center;gap:14px 24px;break-inside:avoid}
 .deployment-estimate {grid-template-columns:1fr 2fr;border-top:1px solid var(--line);padding:18px var(--inset)}
 .deployment-plan {grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (min-width:701px) {
+  #estimateDeployment:has(>div:nth-child(2):last-child) {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 .deployment-estimate span,.deployment-plan span {display:block;font-size:13px;line-height:1.45;color:var(--muted)}
 .deployment-estimate strong,.deployment-plan strong {display:block;font-size:16px;line-height:1.35;font-weight:700}
 .deployment-estimate>div:first-child strong {margin-bottom:5px}

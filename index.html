@@ -27,6 +27,7 @@
     <script defer src="assets/js/validation.js"></script>
     <script defer src="assets/js/deployment.js"></script>
     <script defer src="assets/js/usage.js"></script>
+    <script defer src="assets/js/dialog-tips.js"></script>
     <script defer src="assets/js/hosting.js"></script>
     <script defer src="assets/js/pricing.js"></script>
     <script defer src="assets/js/sales-tax.js"></script>
@@ -182,7 +183,8 @@ td:first-child,th:first-child{width:36%}
     <link rel="stylesheet" data-calc href="assets/css/usage.css">
     <link rel="stylesheet" data-calc href="assets/css/hosting.css">
     <script defer src="assets/js/contract.js"></script>
-    <script defer src="assets/js/builder.js"></script>
+    <!-- Paint the restored step only after the deferred setup has run. -->
+    <script defer blocking="render" src="assets/js/builder.js"></script>
   </head>
   <body>
 <header class="deal-header">
@@ -289,18 +291,7 @@ td:first-child,th:first-child{width:36%}
         </div>
         <div>
           <label for="priceRange" id="priceLabel" data-i18n="priceLabel">Базовая цена за ученика в год (USD)</label>
-          <div class="price-slider">
-            <input
-              id="priceRange"
-              type="range"
-              min="0"
-              max="20"
-              step="0.1"
-              value="12"
-              aria-describedby="priceHint"
-            />
-            <output class="price-value" id="priceValue" for="priceRange" aria-hidden="true">$12</output>
-          </div>
+          <input id="priceRange" type="range" min="0" max="20" step="0.1" value="12" />
           <div class="range-adjustments price-adjustments">
             <div class="range-edge">
               <button
@@ -316,7 +307,7 @@ td:first-child,th:first-child{width:36%}
               </button>
               <span>$0</span>
             </div>
-            <span class="step-note" id="priceHint" data-i18n="priceHint">Оплачивает школьный округ.</span>
+            <output class="price-value" id="priceValue" for="priceRange" aria-hidden="true">$12</output>
             <div class="range-edge">
               <span>$20</span>
               <button
@@ -418,9 +409,9 @@ td:first-child,th:first-child{width:36%}
                 <div class="range-control">
                   <div class="range-head">
                     <label for="students" class="range-title" data-i18n="studentsLabel">Всего учеников</label>
-                    <input class="range-number" id="studentCount" type="number" min="1" max="1200000" step="1" inputmode="numeric" aria-label="Общее количество учеников" data-en-aria-label="Total students">
+                    <input class="range-number" id="studentCount" type="number" min="1" max="5000" step="1" inputmode="numeric" aria-label="Общее количество учеников" data-en-aria-label="Total students">
                   </div>
-                  <input type="range" min="1" max="1200000" step="1" value="1000" id="students" />
+                  <input type="range" min="1" max="5000" step="1" value="1000" id="students" />
                   <div class="range-adjustments">
                     <div class="range-edge">
                       <button
@@ -437,7 +428,7 @@ td:first-child,th:first-child{width:36%}
                       <span data-i18n="studentMin">1 ученик</span>
                     </div>
                     <div class="range-edge">
-                      <span data-i18n="studentMax">1 200 000 учеников</span>
+                      <span data-i18n="studentMax">5 000 учеников</span>
                       <button
                         type="button"
                         class="range-step"
@@ -647,7 +638,7 @@ td:first-child,th:first-child{width:36%}
                         inputmode="decimal"
                         data-min="0"
                         data-places="2"
-                        value="10.00"
+                        value="10.07"
                       />
                       <span class="price-period" data-i18n="priceMonthly" aria-hidden="true">/ в месяц</span>
                     </span>
@@ -678,7 +669,7 @@ td:first-child,th:first-child{width:36%}
                       inputmode="decimal"
                       data-min="0"
                       data-places="2"
-                      value="5000"
+                      value="143.88"
                     />
                     <span class="price-period" data-i18n="priceYearly" aria-hidden="true">/ в год</span>
                   </span>
@@ -727,7 +718,7 @@ td:first-child,th:first-child{width:36%}
                         inputmode="decimal"
                         data-min="0"
                         data-places="2"
-                        value="59.32"
+                        value="19.58"
                       />
                       <span class="price-period" data-i18n="priceMonthly" aria-hidden="true">/ в месяц</span>
                     </span>
@@ -739,6 +730,12 @@ td:first-child,th:first-child{width:36%}
                     </span>
                   </div>
                 </div>
+              </div>
+              <div id="districtSiteOption" hidden>
+                <label><input type="checkbox" id="includeDistrictSite" autocomplete="off" checked>
+                  <span data-en="District website">Сайт округа</span>
+                </label>
+                <span id="districtSetupInfo"></span>
               </div>
               <div class="scope-equation extras-equation" role="status" aria-atomic="true">
                 <span id="extrasCount"></span>
@@ -845,7 +842,7 @@ td:first-child,th:first-child{width:36%}
         <h3 data-i18n="sourcesTitle">Принципы расчёта и исходные данные</h3>
         <p id="sourceDescription"></p>
         <div id="sourceLinks"></div>
-        <div class="boxnote" id="pricingNote"><p><b>Стоимость за год до налога</b> = лицензии + ежемесячные услуги за 12 месяцев + годовой хостинг + разовые работы. Доработка оплачивается полностью только в первом платеже.</p></div>
+        <div class="boxnote" id="pricingNote"><p><b>Стоимость за год до налога</b> = лицензии + ежемесячные услуги за 12 месяцев + годовой хостинг + разовые работы. Разовые работы оплачиваются полностью в первом платеже.</p></div>
       </section>
       <div class="footer" data-i18n="footer">Mega Digital Space · Расчёт стоимости · 14 школьных округов Пенсильвании</div>
     </div>
@@ -875,23 +872,38 @@ td:first-child,th:first-child{width:36%}
       </header>
       <div class="hosting-body">
         <div id="hostingAdjust">
-          <label for="hostingCapacity" data-en="Max. schools per server">Максимум школ на сервере</label>
-          <output id="hostingLimit" for="hostingCapacity"></output>
+          <label for="hostingServers"><span data-en="Servers">Количество серверов</span> <span id="hostingModel"></span></label>
+          <output id="hostingServerCount" for="hostingServers"></output>
           <div class="hosting-slider">
-            <button type="button" id="hostingLess" aria-label="На одну школу меньше" data-en-aria-label="One fewer school"><span data-icon="left"></span></button>
-            <input id="hostingCapacity" type="range" min="1" max="1" value="1" step="1" />
-            <button type="button" id="hostingMore" aria-label="На одну школу больше" data-en-aria-label="One more school"><span data-icon="right"></span></button>
+            <button type="button" id="hostingServerLess" aria-label="На один сервер меньше" data-en-aria-label="One fewer server"><span data-icon="left"></span></button>
+            <input id="hostingServers" type="range" min="1" max="1" value="1" step="1" />
+            <button type="button" id="hostingServerMore" aria-label="На один сервер больше" data-en-aria-label="One more server"><span data-icon="right"></span></button>
           </div>
         </div>
-        <div class="hosting-columns" aria-hidden="true"><span data-en="Schools per server">Размещение школ</span><span data-en="School servers">Серверы школ</span><span data-en="Annual cost">Оценка за год</span></div>
-        <div id="hostingPlans" role="radiogroup" aria-label="Размещение школьных сайтов" data-en-aria-label="School website hosting"></div>
-        <p id="hostingDistrict"></p>
-        <p id="hostingLoadNote"></p>
+        <div class="hosting-columns" aria-hidden="true">
+          <span data-en="Total sites">Всего сайтов</span>
+          <span data-en="Load per VPS">Нагрузка на VPS</span>
+          <span data-en="Servers">Серверы</span>
+          <span id="hostingTablePrice" data-en="Annual cost">За год</span>
+        </div>
+        <div id="hostingPlans" role="radiogroup" aria-label="Размещение сайтов" data-en-aria-label="Website hosting"></div>
+        <div id="hostingBreakdown"></div>
+        <p id="hostingLoadNote" role="status"></p>
         <p data-en="for a 24-month renewal, annualized."><a href="https://www.hostinger.com/vps-hosting" target="_blank" rel="noopener" data-en="Hostinger rates">Тарифы Hostinger</a> при продлении на 24 месяца, в пересчёте на год.</p>
       </div>
       <footer>
-        <div data-en="Annual hosting">Хостинг за год <output id="hostingQuote"></output><small id="hostingRounding"></small></div>
-        <button type="button" id="hostingApply" data-en="Apply">Применить</button>
+        <div data-en="Annual hosting">Хостинг за год <output id="hostingQuote"></output></div>
+        <div class="hosting-actions">
+          <div class="hosting-target">
+            <button type="button" id="hostingAuto" title="Восстановить расчёт для всех моделей" data-en-title="Restore estimates for all models"></button>
+            <div class="hosting-target-range">
+              <span aria-hidden="true">30%</span>
+              <input id="hostingTarget" type="range" min="30" max="80" value="70" step="1" aria-label="Предел средней нагрузки для автоподбора" data-en-aria-label="Average load limit for automatic sizing" />
+              <span aria-hidden="true">80%</span>
+            </div>
+          </div>
+          <button type="button" id="hostingApply" data-en="Apply">Применить</button>
+        </div>
       </footer>
     </dialog>
     <dialog id="usage" aria-labelledby="usageTitle" closedby="any">
@@ -958,25 +970,25 @@ td:first-child,th:first-child{width:36%}
                 <span class="chevron" aria-hidden="true"><span data-icon="district-arrow"></span></span>
               </span>
             </label>
-            <label id="aiMonthly" class="usage-inline" hidden data-en="Requests per month">Запросов в месяц<input id="aiRequests" type="number" min="0" max="1000000" value="2184" required disabled></label>
+            <label id="aiMonthly" class="usage-inline" hidden data-en="Requests per school per month">Запросов на школу в месяц<input id="aiRequests" type="number" min="0" data-auto required disabled></label>
             <div id="aiCalendar">
               <label class="usage-inline" data-en="Workdays per year">Рабочих дней в году<input id="aiDays" type="number" min="0" max="365" value="188" required></label>
               <p data-en="Example —">Пример — <a href="https://www.philasd.org/calendar/" target="_blank" rel="noopener" data-en="Philadelphia, 2026–2027">Филадельфия, 2026–2027</a>. <span id="aiDaysOff"></span></p>
-              <h4 data-en="School admin panel">Админ-панель школы <span id="aiStaffTotal"></span></h4>
+              <h4 data-en="Admin panel per school">Админ-панель одной школы <span id="aiStaffTotal"></span></h4>
               <div class="usage-grid">
                 <label data-en="Average daily active staff">Активных сотрудников в среднем за день<input id="aiStaff" type="number" min="0" max="1000000" step="0.01" data-auto required></label>
                 <label data-en="Questions per staff member">Вопросов на сотрудника<input id="aiQuestions" type="number" min="0" max="1000" value="5" required></label>
               </div>
               <p id="aiStaffBasis"></p>
               <label class="usage-inline" data-en="Questions with screenshots, %">Вопросы со скриншотом, %<input id="aiScreens" type="number" min="0" max="100" value="10" required></label>
-              <h4 data-en="School website">Сайт школы <span id="aiSiteTotal"></span></h4>
+              <h4 data-en="Website per school">Сайт одной школы <span id="aiSiteTotal"></span></h4>
               <div class="usage-grid">
                 <label data-en="Questions per workday">Вопросов в рабочий день<input id="aiSiteWork" type="number" min="0" max="1000000" step="0.01" data-auto required></label>
                 <label data-en="Questions per non-workday">Вопросов в нерабочий день<input id="aiSiteOff" type="number" min="0" max="1000000" step="0.01" data-auto required></label>
               </div>
               <p id="aiSiteBasis"></p>
-              <button type="button" class="restore-auto" id="aiLoadAuto" hidden data-en="Use staff and enrollment figures">Рассчитать по численности</button>
             </div>
+            <button type="button" class="restore-auto" id="aiLoadAuto" hidden data-en="Use staff and enrollment figures">Рассчитать по численности</button>
             <p data-en="Only requests sent to the model count. Locally cached replies and conversations with staff are free of API charges.">Считаем только запросы к модели. Ответы из локального кэша и переписка с сотрудником в расчёт не входят.</p>
           </details>
           <details id="aiImagePlan">
@@ -1025,7 +1037,6 @@ td:first-child,th:first-child{width:36%}
           <details id="phoneDetails">
             <summary data-en="Telnyx costs and rates">Расходы и тарифы Telnyx</summary>
             <div id="trafficTotals" class="usage-summary"></div>
-            <p id="telBreakdown"></p>
             <div class="usage-grid">
               <label data-en="Segments per text SMS">Частей в текстовом SMS<input id="parts" type="number" min="1" max="10" value="1" required></label>
               <label data-en="Characters per text-to-speech call">Символов для озвучки звонка<input id="ttsChars" type="number" min="1" max="10000" value="200" required></label>
@@ -1049,7 +1060,8 @@ td:first-child,th:first-child{width:36%}
             <summary data-en="District alert capacity">Скорость оповещения округа</summary>
             <label class="usage-inline" data-en="Broadcast window, minutes">Время на запуск рассылки, мин<input id="windowMinutes" type="number" min="1" max="1440" value="60" required></label>
             <div id="capacity" class="usage-summary"></div>
-            <p><span data-en="Estimate for one run without retries. Telnyx confirms the">Оценка для одного запуска без повторов. Лимиты</span> <a href="https://support.telnyx.com/en/articles/1130717-limits-on-concurrent-outbound-calls" target="_blank" rel="noopener" data-en="call">звонков</a> <span data-en="and">и</span> <a href="https://support.telnyx.com/en/articles/6325747-10dlc-trust-scores-use-cases" target="_blank" rel="noopener">SMS</a> <span data-en="limits.">подтверждает Telnyx.</span></p>
+            <p id="cpsNote" hidden><a href="https://support.telnyx.com/en/articles/7834487-calls-per-second-cps-surcharge" target="_blank" rel="noopener" data-en="Possible CPS surcharge">Возможна доплата за скорость звонков</a><span data-en=". Above 5 calls per second, check the account’s monthly 95th percentile. Enter any confirmed surcharge under Other monthly costs.">. При скорости выше 5 звонков в секунду проверьте 95-й процентиль за месяц по всему аккаунту. Подтверждённую доплату внесите в «Другие расходы за месяц».</span></p>
+            <p><span data-en="Largest scheduled districtwide run per channel, without retries. Telnyx confirms the">По крупнейшему запуску на весь округ в каждом канале, без повторов. Лимиты</span> <a href="https://support.telnyx.com/en/articles/1130717-limits-on-concurrent-outbound-calls" target="_blank" rel="noopener" data-en="call">звонков</a> <span data-en="and">и</span> <a href="https://support.telnyx.com/en/articles/6325747-10dlc-trust-scores-use-cases" target="_blank" rel="noopener">SMS</a> <span data-en="limits.">подтверждает Telnyx.</span></p>
           </details>
           <details id="planDetails">
             <summary data-en="Annual plan comparison">Сравнение тарифов за год</summary>
@@ -1063,11 +1075,13 @@ td:first-child,th:first-child{width:36%}
           <details class="usage-sources">
             <summary data-en="Rates and assumptions">Тарифы и допущения</summary>
             <p data-en="Broadcasts target staff by default. For parents, the estimate assumes one contact per student. Frequency is monthly. Each send to the same person counts separately.">По умолчанию рассылки адресованы сотрудникам. Для родителей закладываем один контакт на ученика. Частота задаётся за месяц. Каждая отправка одному и тому же человеку учитывается отдельно.</p>
-            <p data-en="· $0.10 per million input text tokens and $0.50 per million output text tokens. Paid tools are excluded."><a href="https://developers.openai.com/api/docs/models/gpt-6-luna" target="_blank" rel="noopener">OpenAI API</a> · за 1 млн текстовых токенов — $0.10 на входе и $0.50 на выходе. Без платных инструментов.</p>
-            <p data-en="· $0.004 per SMS segment and $0.015 per MMS segment, plus carrier fees. Each MMS counts as one segment. Long messages and Unicode may increase the SMS segment count. Audio SMS pricing depends on delivery."><a href="https://telnyx.com/pricing/messaging" target="_blank" rel="noopener" data-en="US SMS and MMS">SMS и MMS в США</a> · $0.004 за часть SMS и $0.015 за часть MMS плюс сбор оператора. В модели на одно MMS приходится одна часть. Длинный текст и Unicode могут увеличить число частей SMS. Стоимость аудио SMS зависит от способа доставки.</p>
+            <p><a href="https://developers.openai.com/api/docs/models/gpt-6-luna" target="_blank" rel="noopener">GPT-6 Luna</a> <span data-en="· Standard short context, $0.10 per million input tokens and $0.50 per million output tokens. Excludes paid tools and API cache adjustments.">· стандартный короткий контекст, $0.10 за 1 млн входных токенов и $0.50 за 1 млн выходных. Без платных инструментов и поправок на кэш API.</span></p>
+            <p><a href="https://telnyx.com/pricing/messaging" target="_blank" rel="noopener" data-en="US SMS and MMS">SMS и MMS в США</a> <span data-en="· $0.004 per SMS segment and $0.015 per MMS for the first 100 million parts of each type per month. Higher volumes use tiered rates. Carrier fees are separate. Long or Unicode messages may require more segments.">· $0.004 за часть SMS и $0.015 за MMS для первых 100 млн частей каждого типа в месяц. Далее действуют объёмные ставки. Сборы операторов оплачиваются отдельно. Длинные SMS и Unicode могут увеличить число частей.</span></p>
+            <p><a href="https://support.telnyx.com/en/articles/1130659-billing-increments" target="_blank" rel="noopener" data-en="US call billing">Звонки в США</a> <span data-en="· each call rounds up to a whole minute.">· каждый звонок округляется вверх до полной минуты.</span> <a href="https://telnyx.com/terms-and-conditions-of-service" target="_blank" rel="noopener" data-en="Calls of 6 seconds or less">Звонки до 6 секунд включительно</a> <span data-en="cost an extra $0.01 each.">стоят на $0.01 дороже за каждый звонок.</span></p>
             <p><a href="https://telnyx.com/pricing/voice-api" target="_blank" rel="noopener">Voice API</a> · $0.002 + <a href="https://telnyx.com/pricing/elastic-sip" target="_blank" rel="noopener" data-en="SIP from $0.005">SIP от $0.005</a> <span data-en="per minute.">за минуту.</span> <a href="https://telnyx.com/pricing/text-to-speech" target="_blank" rel="noopener">Polly Standard</a> <span data-en="· $0.000006 per character. Recorded calls use zero characters.">· $0.000006 за символ. Для готовой записи — 0 символов.</span></p>
-            <p><a href="https://telnyx.com/pricing/numbers" target="_blank" rel="noopener" data-en="US numbers">Номера США</a> <span data-en="· $1 each for the first 50, $0.79 for the next 200 and $0.50 thereafter up to 1,000. SMS/MMS costs $0.10 per number.">· первые 50 по $1, следующие 200 по $0.79, далее до 1 000 по $0.50. SMS/MMS — $0.10 на номер.</span> <a href="https://support.telnyx.com/en/articles/6325747-10dlc-trust-scores-use-cases" target="_blank" rel="noopener">K-12 Education</a> <span data-en="· $10 per campaign per month.">· $10 за кампанию в месяц.</span></p>
-            <p><span data-en="The base estimate excludes inbound charges and one-time registration fees.">Входящие и разовые сборы за регистрацию в базовую оценку не входят.</span> <a href="https://telnyx.com/pricing/messaging" target="_blank" rel="noopener">Growth</a> <span data-en="· 15% off with a $2,000 monthly minimum. Enterprise pricing is negotiated for monthly spending of $5,000 or more. No negotiated discounts are applied.">· скидка 15% при минимуме $2 000 в месяц. Enterprise — индивидуальная цена от $5 000 расходов в месяц. Договорные скидки не применены.</span></p>
+            <p><a href="https://telnyx.com/pricing/numbers" target="_blank" rel="noopener" data-en="US numbers">Номера США</a> <span data-en="· $1 each for the first 50, $0.79 for the next 200 and $0.50 thereafter up to 1,000. SMS/MMS costs $0.10 per number.">· первые 50 по $1, следующие 200 по $0.79, далее до 1 000 по $0.50. SMS/MMS — $0.10 на номер.</span> <a href="https://support.telnyx.com/en/articles/6325747-10dlc-trust-scores-use-cases" target="_blank" rel="noopener">10DLC</a> <span data-en="· estimated at $10 per campaign per month, even with no sends.">· в расчёте $10 за кампанию в месяц, в том числе без отправок.</span></p>
+            <p><span data-en="The base estimate excludes inbound charges and one-time registration fees.">Входящие и разовые сборы за регистрацию в базовую оценку не входят.</span> <a href="https://telnyx.com/pricing/messaging" target="_blank" rel="noopener">Growth</a> <span data-en="· 15% off eligible charges with a $2,000 monthly minimum. No negotiated discounts are applied.">· скидка 15% на подходящие услуги при минимуме $2 000 в месяц. Договорные скидки не применены.</span></p>
+            <p data-en="The monthly price per school uses unrounded costs. Displayed subtotals may differ by a few cents.">Ставку на школу за месяц считаем по точным расходам. Сумма округлённых строк может отличаться на несколько центов.</p>
           </details>
         </section>
       </div>

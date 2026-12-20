@@ -102,7 +102,7 @@ function syncServiceDates() {
   contractStart.min = signed || contractSigned.min;
   if (!manualServiceStart) {
     const schools = DISTRICTS.find(d => d.id === $('district').value)?.schools ?? Number($('schools').value);
-    contractStart.value = deployment.suggestedStart(signed, schools);
+    contractStart.value = deployment.suggestedStart(signed, schools, hostingBudget.districtSite);
   }
   $('autoServiceStart').hidden = !manualServiceStart;
   $('autoServiceStart').setAttribute('aria-label', t('invServiceReset'));
@@ -156,14 +156,34 @@ function dateRange({ from, through }) {
   const format = periodFormatter.format;
   return format(from) + ' — ' + format(through);
 }
-// Fractional months are measured in days within the corresponding contract month.
-function monthPosition(start, date) {
+// Keep the fraction in whole calendar days until the final rounding to cents.
+function monthFraction(start, date) {
   const origin = contractBoundary(start, 0);
   let index = (date.getUTCFullYear() - origin.getUTCFullYear()) * 12 +
     date.getUTCMonth() - origin.getUTCMonth();
   if (date < monthBoundary(start, index)) index--;
   const left = monthBoundary(start, index);
-  return index + (date - left) / (monthBoundary(start, index + 1) - left);
+  const days = (monthBoundary(start, index + 1) - left) / 86400000;
+  return { elapsed: index * days + (date - left) / 86400000, days };
+}
+function monthPosition(start, date) {
+  const {elapsed,days} = monthFraction(start,date);
+  return elapsed / days;
+}
+// Both the invoice and Exhibit B subtract the same rounded cumulative balances.
+// For example, 42 cents × 17/28 is exactly 25.5 cents and must round to 26.
+function billingAllocation(startDate, from, through) {
+  const first = monthFraction(startDate,from);
+  const after = monthFraction(startDate,new Date(+through + 86400000));
+  function portion(cents, divisor) {
+    if (!Number.isSafeInteger(cents)) return NaN;
+    const cumulative = ({elapsed,days}) => {
+      const denominator = BigInt(days * divisor);
+      return (BigInt(cents) * BigInt(elapsed) + denominator / 2n) / denominator;
+    };
+    return Number(cumulative(after) - cumulative(first));
+  }
+  return { start: first.elapsed / first.days, end: after.elapsed / after.days, portion };
 }
 function refreshBillingPicker(offset = 0, keepCustom = false) {
   syncServiceDates();
@@ -238,9 +258,8 @@ function billingPeriod(contract) {
   const from = contractBoundary(billingFrom.value, 0);
   const through = contractBoundary(billingThrough.value, 0);
   if (through < from) return { error: 'invOrderError', field: 'billingThrough' };
-  const after = new Date(through);
-  after.setUTCDate(after.getUTCDate() + 1);
-  return { from, through, start: monthPosition(contract.start, from), end: monthPosition(contract.start, after) };
+  const { start, end } = billingAllocation(contract.start, from, through);
+  return { from, through, start, end };
 }
 // Count anniversaries (including month zero) in the half-open interval [start, end).
 function hostingForPeriod(annualCents, start, end) {
@@ -248,7 +267,7 @@ function hostingForPeriod(annualCents, start, end) {
   return annualCents * Math.max(0, years);
 }
 // Billing periods cannot start before the agreement. Only its first period includes day one.
-function developmentForPeriod(cents, contractStart, periodStart) {
+function oneTimeForPeriod(cents, contractStart, periodStart) {
   return contractStart && periodStart===contractStart ? cents : 0;
 }
 function invoiceCharges(state, contract) {
@@ -259,20 +278,15 @@ function invoiceCharges(state, contract) {
     return { error: 'invPeriodError', field: billingMode === 'custom' ? 'billingThrough' : 'invoiceTerm' };
   if (start < 12 && state.inflation)
     return { error: 'invIndexWarning', field: billingMode === 'custom' ? 'billingFrom' : 'billingDates' };
-  // Subtract rounded cumulative amounts so adjacent invoices reconcile to the annual total.
-  const portion = (cents, divisor) => {
-    const before = Math.round((cents * start) / divisor);
-    const after = Math.round((cents * end) / divisor);
-    return Number.isSafeInteger(after) ? after - before : NaN;
-  };
+  const { portion } = billingAllocation(contract.start, period.from, period.through);
   const license = (cents) => portion(cents * state.config.students, 12);
   const base = license(state.base);
   const licenses = license(state.rateCents);
   const legacyHostingSchedule=!!invoiceIssue?.legacyHostingSchedule;
   const addons = state.selected.map((item) => {
     if (item.yearly) return legacyHostingSchedule
-      ? portion(item.annualCents/12,1) : hostingForPeriod(item.annualCents, start, end);
-    return item.oneTime ? developmentForPeriod(item.cents,contract.start,dateKey(period.from)) : portion(item.monthlyCents, 1);
+      ? portion(item.annualCents,12) : hostingForPeriod(item.annualCents, start, end);
+    return item.oneTime ? oneTimeForPeriod(item.cents,contract.start,dateKey(period.from)) : portion(item.monthlyCents, 1);
   });
   const extras = addons.reduce((sum, cents) => sum + cents, 0);
   const subtotal = licenses + extras;
@@ -305,14 +319,29 @@ const documentType = () => invoiceForm.elements.paymentMethod.value;
 const isAuto = () => $('invoiceAuto').checked;
 const cycleLabel = () => t(({1:'invMonthlyCycle', 3:'invQuarterCycle', 6:'invHalfCycle',
   12:'invYearCycle', custom:'invCustomCycle'})[billingMode]);
+const paymentCycle = () => ({1:'monthly',3:'quarterly',6:'half',12:'year',custom:'custom'})[billingMode];
+// A matching annual estimate alone does not identify the period shown in Exhibit B.
+function matchesBillingSnapshot(basis) {
+  const contract = billingContract();
+  const period = contract && billingPeriod(contract);
+  if (!period || period.error) return false;
+  const refs = documentReferences();
+  return basis.from === dateKey(period.from) && basis.through === dateKey(period.through) &&
+    basis.method === documentType() && basis.cycle === paymentCycle() &&
+    (basis.due || '') === (isAuto() ? debitDate : dueDate).value &&
+    (basis.orderRef || '') === refs.orderRef && basis.reference === refs.reference;
+}
 // The invoice and agreement belong to the estimate, not to a dialog opening.
 // Keep only their identifiers and pricing inputs in this tab, never payment instructions.
 const issueKey = 'md.deal.issue.v1';
 function estimateKey(state = pricingState()) {
   const { schools, config, selected } = state;
+  // The same index can yield a different rate outside the annual cap window.
+  // Keep the old key for unadjusted agreements and the service list last.
+  const observation = config.enabled && state.inflation ? [config.currentMonth] : [];
   return JSON.stringify([$('district').value, schools, config.students, config.basePrice,
     $('cpiBaseMonth').value, config.base, config.enabled, config.enabled && config.current,
-    config.noDecrease, config.useCap, config.cap, selected.map(item => [item.key, item.cents])]);
+    config.noDecrease, config.useCap, config.cap, ...observation, selected.map(item => [item.key, item.cents])]);
 }
 function dealKey(state = pricingState()) {
   return JSON.stringify([estimateKey(state), salesTax.capture()]);
@@ -324,7 +353,7 @@ function rememberIssue() {
   try {
     sessionStorage.setItem(issueKey, JSON.stringify({
       key, hostingAnnual:true, legacyHostingSchedule:invoiceIssue.legacyHostingSchedule,
-      created, number, reference, sameMinute, numbers: invoiceIssue.numbers,
+      created, number, reference, contract:invoiceIssue.contract, sameMinute, numbers: invoiceIssue.numbers,
       periodNumbers: invoiceIssue.periodNumbers
     }));
   } catch {}
@@ -353,11 +382,32 @@ const invoiceDraftFields = [
   'invoiceClient', 'invoiceRef', 'invoiceSigned', 'invoiceStart', 'invoiceTerm', 'invoiceCustomTerm',
   'billingFrom', 'billingThrough', 'autoFrequency', 'invoiceDue', 'invoiceDebit',
 ];
+// A negotiated payment date belongs to one period and one payment method.
+const paymentDates = new Map();
+invoiceForm.addEventListener('reset', () => {
+  paymentDates.clear();
+  for (const field of [dueDate,debitDate]) delete field.dataset.billingPeriod;
+});
+function syncPaymentDate(contract) {
+  const period = contract && billingPeriod(contract);
+  if (!period || period.error) return;
+  const field = isAuto() ? debitDate : dueDate;
+  const key = [documentType(),contract.start,dateKey(period.from),dateKey(period.through)].join('|');
+  const previous = field.dataset.billingPeriod;
+  if (previous && previous !== key) {
+    if (field.value) paymentDates.set(previous,field.value);
+    else paymentDates.delete(previous);
+    field.value = paymentDates.get(key) || '';
+  }
+  field.dataset.billingPeriod = key;
+}
 function saveInvoiceState() {
   if (!invoiceIssue?.number) return;
   const fields = Object.fromEntries(invoiceDraftFields.map(id => [id, $(id).value]));
   sessionStorage.setItem(invoiceFormKey, JSON.stringify({
     number: invoiceIssue.number, method: documentType(), fields, revised:invoiceIssue.key===null,
+    duePeriod:dueDate.dataset.billingPeriod, debitPeriod:debitDate.dataset.billingPeriod,
+    paymentDates:[...paymentDates],
     billingMode, manualMode, manualOffset, manualServiceStart, offset: Number(billingDates.value),
   }));
 }
@@ -375,10 +425,16 @@ function restoreInvoiceState() {
       !['manual','auto'].includes(state.method) || saved.number !== state.number ||
       saved.numbers?.[state.method] !== state.number || !validPeriod(state.billingMode) ||
       !validPeriod(state.manualMode)) return;
-  invoiceIssue = { ...saved, contract: contractReference(saved.created), reservations: {} };
+  invoiceIssue = { ...saved, contract: saved.contract || contractReference(saved.created), reservations: {} };
   if (state.revised) invoiceIssue.key=null;
   loadTermChoices();
   for (const id of invoiceDraftFields) $(id).value = state.fields[id] ?? '';
+  if (state.duePeriod) dueDate.dataset.billingPeriod=state.duePeriod;
+  if (state.debitPeriod) debitDate.dataset.billingPeriod=state.debitPeriod;
+  if (Array.isArray(state.paymentDates)) for (const pair of state.paymentDates) {
+    if (Array.isArray(pair) && pair.length===2 && pair.every(value=>typeof value==='string'))
+      paymentDates.set(pair[0],pair[1]);
+  }
   $('invoiceClient').readOnly = !!saved.districtId;
   invoiceForm.elements.paymentMethod.value = state.method;
   // Legacy drafts hold an agreed billing start but no known signing date.
@@ -435,10 +491,18 @@ function updateReferenceWarning() {
   $('referenceWarning').hidden = !invoiceIssue?.sameMinute || documentReferences().reference !== invoiceIssue.contract;
 }
 
-// Reserve a new number only after the previous one was used for a different period.
+// Reserve a new number only after the previous one was used for a different period or tax basis.
 // Browsing dates in an unissued form should not consume a number for each click.
 function periodKey(charges) {
-  return [documentType(), contractStart.value, dateKey(charges.from), dateKey(charges.through)].join('|');
+  const period = [documentType(), contractStart.value, dateKey(charges.from), dateKey(charges.through)].join('|');
+  const revision = period + '|' + JSON.stringify(salesTax.capture());
+  const numbers = invoiceIssue.periodNumbers;
+  // Migrate a previously issued period once, retaining its original document number.
+  if (numbers && Object.hasOwn(numbers,period)) {
+    numbers[revision] = numbers[period];
+    delete numbers[period];
+  }
+  return revision;
 }
 function rememberPeriod(charges) {
   invoiceIssue.periodNumbers ??= {};
@@ -488,6 +552,8 @@ function updateInvoiceSummary() {
   billingDates.labels[0].textContent = t(auto ? 'invAutoRange' : 'invRangeLabel');
   $('invoiceIntro').hidden = !auto;
   $('invoiceIntro').textContent = auto ? t('invAutoIntro') : '';
+  const contract = billingContract();
+  syncPaymentDate(contract);
   for (const field of [dueDate, debitDate]) {
     field.closest('label').hidden = field.disabled = (field === debitDate) !== auto;
     field.nextElementSibling.textContent = field.valueAsDate
@@ -503,7 +569,6 @@ function updateInvoiceSummary() {
         : '';
     }
   }
-  const contract = billingContract();
   const state = pricingState();
   const charges = contract && invoiceCharges(state, contract);
   showDocumentNumber(charges);
@@ -550,7 +615,6 @@ for (const [id, step] of [['billingPrev', -1], ['billingNext', 1]]) {
   });
 }
 function openInvoice() {
-  if (invoiceDialog.open) return;
   clearInputNotice();
   if (!pricingReady()) return;
   if (cpiLoadState === 'loading') {
@@ -566,7 +630,8 @@ function openInvoice() {
     const saved = prior?.key === key ? prior : null;
     const created = saved?.created || new Date();
     invoiceIssue = {
-      key, districtId:$('district').value, created, contract: contractReference(created),
+      key, districtId:$('district').value, created,
+      contract: (revising && invoiceIssue.contract) || saved?.contract || contractReference(created),
       numbers: {manual: saved?.numbers?.manual, auto: saved?.numbers?.auto},
       periodNumbers:saved?.periodNumbers, reservations: {}, sameMinute: saved?.sameMinute
     };
@@ -616,7 +681,7 @@ function openInvoice() {
   $('invoiceRemit').placeholder = t('invRemitHint');
   $('invoiceClose').setAttribute('aria-label', t('invClose'));
   $('cpiSaveStatus').textContent = '';
-  invoiceDialog.showModal();
+  if (!invoiceDialog.open) invoiceDialog.showModal();
   invoiceHelp.refresh();
   updateInvoiceSummary();
   (district ? contractSigned : $('invoiceClient')).focus({preventScroll: true});
@@ -687,10 +752,9 @@ $('invoiceExclude').addEventListener('click', () => {
   markEdited();
   authorized.checked = false;
   $('cpiApply').checked = false;
-  invoiceIssue.key = estimateKey();
-  rememberIssue();
   render();
-  updateInvoiceSummary();
+  // Reprice through the same revision path as editing the calculator.
+  openInvoice();
   (isAuto() ? $('autoFrequency') : periodButtons.find((button) => button.dataset.period === billingMode)).focus();
 });
 function invoiceProblem(client, contract, charges, forAgreement = false) {
@@ -739,16 +803,16 @@ function transferInvoice() {
   };
   const extras = {};
   const taxable = {};
-  const mapping = {taxLicense:'license', extraAi:'ai', extraStorage:'hosting', extraSupport:'telnyx', extraIntegration:'custom'};
+  const mapping = {taxLicense:'license', extraAi:'ai', extraStorage:'hosting', extraSupport:'telnyx', extraIntegration:'custom', extraDistrictApi:'districtApi'};
   for (const item of state.selected) extras[mapping[item.key]] = item.cents / 100;
   for (const box of $('invoiceTax').querySelectorAll('[data-tax-key]'))
     taxable[mapping[box.dataset.taxKey]] = box.checked;
   const snapshot = {
     ...info, termsRevision:'1.3', signed:contract.signed, start:contract.start, manualServiceStart,
-    years: contract.term, schools: state.schools,
+    years: contract.term, schools: state.schools, districtSite:state.districtSite,
     extras, hostingAnnual:true, legacyHostingSchedule:charges.legacyHostingSchedule, developmentAtStart:true,
     taxable, tax: $('invoiceTaxMode').value, amount:charges.total,
-    cycle: ({1:'monthly',3:'quarterly',6:'half',12:'year',custom:'custom'})[billingMode],
+    cycle: paymentCycle(),
     method: isAuto() ? 'auto' : 'manual',
     due: (isAuto() ? debitDate : dueDate).value,
   };

@@ -321,7 +321,7 @@ function renderCpiStatus() {
     el.append(' ', link);
   }
 }
-function renderInflation(config, result) {
+function renderInflation(config, result, scopeError) {
   $('cpiCap').disabled = !$('cpiUseCap').checked;
   $('cpiCap').setAttribute('aria-label', t('cpiCapAria'));
   cpiRenderedCalendarMonth = cpiLocalMonth();
@@ -354,10 +354,10 @@ function renderInflation(config, result) {
       before: rateMoney(price()),
       after: rateMoney(result.adjustedPrice),
     });
-    $('cpiAnnualDelta').textContent =
+    $('cpiAnnualDelta').textContent = scopeError ? '—' :
       (result.annualDelta > 0 ? '+' : result.annualDelta < 0 ? '−' : '') +
       money(Math.abs(result.annualDelta));
-    $('cpiAnnualComparison').textContent = t('cpiAnnualBeforeAfter', {
+    $('cpiAnnualComparison').textContent = scopeError ? '' : t('cpiAnnualBeforeAfter', {
       before: money(result.baseAnnual),
       after: money(result.adjustedAnnual),
     });

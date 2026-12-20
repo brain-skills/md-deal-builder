@@ -3,36 +3,7 @@
 // Buttons are siblings of labels so opening help cannot change a field's value.
 const invoiceHelp = (() => {
   const hints = [];
-  let active = null;
-  let leaveTimer;
-  function hide() {
-    clearTimeout(leaveTimer);
-    if (!active) return;
-    active.tip.hidden = true;
-    active = null;
-  }
-  function show(hint) {
-    hide();
-    active = hint;
-    const { button, tip } = hint;
-    const bounds = invoiceDialog.getBoundingClientRect();
-    const rect = button.getBoundingClientRect();
-    const margin = 8;
-    const above = rect.top - bounds.top - 2 * margin;
-    const below = bounds.bottom - rect.bottom - 2 * margin;
-    tip.style.maxHeight = Math.max(above, below, 40) + 'px';
-    tip.style.width = Math.min(310, invoiceDialog.clientWidth - 2 * margin) + 'px';
-    tip.hidden = false;
-    const x = Math.max(bounds.left + margin, rect.right - tip.offsetWidth);
-    const y = above >= tip.offsetHeight || above > below
-      ? rect.top - margin - tip.offsetHeight : rect.bottom + margin;
-    tip.style.left = x + 'px';
-    tip.style.top = y + 'px';
-  }
-  function leave(hint) {
-    if (active !== hint || hint.button.matches(':focus-visible')) return;
-    leaveTimer = setTimeout(hide, 160);
-  }
+  const tips = dialogTips(invoiceDialog);
 
   function attach(field, labelKey, tipKey, caption = field.labels[0], controls = [field]) {
     const anchor = document.createElement(caption.parentElement.tagName === 'LEGEND' ? 'span' : 'div');
@@ -55,24 +26,8 @@ const invoiceHelp = (() => {
     for (const node of [button, ...controls]) node.setAttribute('aria-describedby', tip.id);
     anchor.append(button);
     invoiceDialog.append(tip);
-    const hint = {button, tip, labelKey, tipKey};
-    hints.push(hint);
-    button.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'mouse') show(hint);
-    });
-    button.addEventListener('pointerleave', () => leave(hint));
-    tip.addEventListener('pointerenter', () => clearTimeout(leaveTimer));
-    tip.addEventListener('pointerleave', () => leave(hint));
-    button.addEventListener('focus', () => {
-      if (button.matches(':focus-visible')) show(hint);
-    });
-    button.addEventListener('click', event => {
-      if (active === hint && (event.pointerType === 'touch' || event.detail === 0)) hide();
-      else show(hint);
-    });
-    button.addEventListener('blur', () => {
-      if (active === hint && !tip.matches(':hover')) hide();
-    });
+    hints.push({button, tip, labelKey, tipKey});
+    tips.attach(button, tip);
   }
 
   attach($('invoiceClient'), 'invClient', () => $('invoiceClient').readOnly ? 'invDistrictTip' : 'invClientTip');
@@ -101,7 +56,7 @@ const invoiceHelp = (() => {
   }
 
   function refresh() {
-    hide();
+    tips.hide();
     for (const {button, tip, labelKey, tipKey} of hints) {
       const label = t(typeof labelKey === 'function' ? labelKey() : labelKey);
       button.setAttribute('aria-label', t('invHelp', {field: label}));
@@ -110,17 +65,6 @@ const invoiceHelp = (() => {
         tip.textContent += ' ' + t('invHostingRule');
     }
   }
-  document.addEventListener('pointerdown', event => {
-    if (active && !active.button.contains(event.target) && !active.tip.contains(event.target)) hide();
-  });
-  invoiceDialog.addEventListener('keydown', event => {
-    if (active && event.key === 'Escape') {
-      event.preventDefault();
-      hide();
-    }
-  });
-  for (const type of ['close', 'scroll', 'input', 'submit']) invoiceDialog.addEventListener(type, hide);
-  window.addEventListener('resize', hide);
   document.addEventListener('pricing:language', refresh);
   return {refresh};
 })();

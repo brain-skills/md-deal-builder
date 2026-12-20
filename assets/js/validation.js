@@ -70,6 +70,7 @@ function protectPricingInput(el) {
   const valid = (value) => Number.isFinite(readDecimal(el.id, value));
   let original = el.value,
     previous = el.value,
+    edited = false,
     caret = 0;
   function proposed(text) {
     return el.value.slice(0, el.selectionStart) + text + el.value.slice(el.selectionEnd);
@@ -80,7 +81,10 @@ function protectPricingInput(el) {
   }
   el.addEventListener('focus', () => {
     clearInputNotice();
-    if (valid(el.value)) original = el.value;
+    if (valid(el.value)) {
+      original = el.value;
+      edited = false;
+    }
     previous = el.value;
   });
   el.addEventListener('paste', (event) => {
@@ -115,6 +119,7 @@ function protectPricingInput(el) {
         el.setSelectionRange(pos, pos);
       }
       previous = el.value;
+      edited = true;
     },
     true
   );
@@ -122,9 +127,9 @@ function protectPricingInput(el) {
     let value = decimalText(el);
     const restore = cancel || !valid(value);
     if (restore) value = original;
-    if (el.value !== value || el.validity.badInput) {
+    if (el.value !== value || el.validity.badInput || (restore && edited)) {
       el.value = value;
-      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new CustomEvent('input', { bubbles: true, detail:{restore} }));
     }
     if (restore && !cancel) showInputNotice(el, true);
     else clearInputNotice();

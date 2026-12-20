@@ -27,7 +27,8 @@ function end(start, years) {
 }
 const services = () => ({
   ai:t('Сервисы ИИ','AI services'), hosting:t('Хостинг','Hosting'),
-  telnyx:'Telnyx', custom:t('Доработка функционала','Custom development')
+  telnyx:'Telnyx', custom:t('Доработка функционала','Custom development'),
+  districtApi:t('Настройка API округа','District API setup')
 });
 const paymentMethods = () => ({manual:t('По счёту','By invoice'),auto:t('Автоплатёж','Autopay')});
 const paymentCycles = () => ({
@@ -41,10 +42,13 @@ const schoolScopes = () => ({
   selected:t('Отдельные школы округа','Selected district schools')
 });
 const schoolNames = d => (d.sites || '').split(/\r?\n/).map(name=>name.trim()).filter(Boolean);
-const modules = () => ({
-  hub:t('District Hub — управление школами и отчётность округа','District Hub — school oversight and district reporting'),
+// Earlier agreements included the district system and website by default.
+const includesDistrictSite = basis => basis?.districtSite!==false;
+const modules = districtSite => ({
+  ...(districtSite ? {hub:t('District Hub — управление школами и отчётность округа','District Hub — school oversight and district reporting')} : {}),
   admin:t('Панель школы — пользователи, учебные процессы и документы','School administration — accounts, academic operations and documents'),
-  web:t('Управление контентом — публикации на сайтах округа и школ','Content management — publishing on district and school websites'),
+  web:districtSite ? t('Управление контентом — публикации на сайтах округа и школ','Content management — publishing on district and school websites')
+    : t('Управление контентом — публикации на сайтах школ','Content management — publishing on school websites'),
   staff:t('MD Workspace — рабочее приложение сотрудников','MD Workspace — staff application'),
   family:t('MD MySchool — приложение для семей и учеников','MD MySchool — family and student application')
 });
@@ -60,13 +64,16 @@ const documented = d => ['exempt','direct'].includes(d.tax);
 const collects = d => ['6','7','8'].includes(d.tax);
 const indexed = d => d.index === 'annual';
 const serviceKeys = Object.keys(services());
+// Blank removes a service. An explicit zero keeps it in the agreed scope.
+const hasService = (values,key) => values?.[key]!=null && values[key]!=='';
 const monthlyPerSchool = key => key==='ai' || key==='telnyx';
+const oneTimeService = key => key==='custom' || key==='districtApi';
 const legacyHosting = d => d.basis?.legacyHostingSchedule || d.legacyHostingSchedule;
 // An older, already linked invoice may have explicitly included the work in a later period.
 const legacyDevelopment = d => d.basis?.extras?.custom && !d.basis.developmentAtStart &&
   d.basis.from!==d.basis.start && d.billFrom===d.basis.from && d.billThrough===d.basis.through;
-const developmentCharge = d => legacyDevelopment(d) ? money(d.custom) :
-  developmentForPeriod(money(d.custom),d.start,d.billFrom);
+const oneTimeCharge = (d,key) => key==='custom' && legacyDevelopment(d) ? money(d.custom) :
+  oneTimeForPeriod(money(d[key]),d.start,d.billFrom);
 // Accommodate the former per-school maximum for all 10,000 schools in the form.
 const maxAnnualHosting = 1_000_000 * 10_000 * 12;
 // Values are integer cents.
@@ -75,7 +82,7 @@ function price(d) {
   const amounts = {license:base*Number(d.students || 0)};
   for(const key of serviceKeys) {
     const cents=money(d[key]);
-    if(cents) amounts[key] = monthlyPerSchool(key) ? cents*12*Number(d.schools||0) : cents;
+    if(hasService(d,key)) amounts[key] = monthlyPerSchool(key) ? cents*12*Number(d.schools||0) : cents;
   }
   const known = !!(d.base && d.schools && d.students);
   const subtotal = known ? Object.values(amounts).reduce((sum,n)=>sum+n,0) : null;
@@ -113,9 +120,11 @@ function cureText(d){
 // The agreement records the negotiated window. School counts only inform the estimate.
 const signingLabel=t('Дата заключения договора','Agreement signing date');
 const serviceLabel=t('Дата начала оказания услуг','Service start date');
-const deliveryCommitment=t(
+const deliveryCommitment=districtSite=>districtSite ? t(
   'Компания начинает подготовку в дату заключения договора. К дате начала оказания услуг Компания обязуется полностью подготовить систему и сайт Округа, а также систему и сайт каждой школы с панелями управления и передать доступ назначенным администраторам для проверки.',
-  'Company begins preparation on the agreement signing date. By the service start date, Company must have the District’s and each school’s system, website and admin panel fully configured and ready for use, with access provided to the designated administrators for review.');
+  'Company begins preparation on the agreement signing date. By the service start date, Company must have the District’s and each school’s system, website and admin panel fully configured and ready for use, with access provided to the designated administrators for review.') : t(
+  'Компания начинает подготовку в дату заключения договора. К дате начала оказания услуг Компания обязуется полностью подготовить систему, сайт и панель управления каждой школы и передать доступ назначенным администраторам для проверки.',
+  'Company begins preparation on the agreement signing date. By the service start date, Company must have each school’s system, website and admin panel fully configured and ready for use, with access provided to the designated administrators for review.');
 function deploymentSchedule(d) {
   const days=deployment.daysBetween(d.signed,d.start);
   return [
@@ -126,6 +135,7 @@ function deploymentSchedule(d) {
 }
 
 function agreement(d,ready) {
+  const districtSite=includesDistrictSite(d.basis);
   const missing = label => '<span class="blank">'+(label||t('Уточняется','To be confirmed'))+'</span>';
   const value = (key,label) => safe(d[key]) || missing(label);
   const count = key => d[key] ? fmt(d[key]) : '—';
@@ -174,8 +184,12 @@ function agreement(d,ready) {
       'As of the agreed date, District confirms the number of schools covered by this agreement and the number of students enrolled in those schools. Each student counts once for billing, including transfers between schools. Billing requires only totals, without student names.')
   ]);
   const delivery = section('delivery','04',t('Запуск и поддержка','Delivery and support'),[
-    t('Компания развёртывает системы и сайты Округа и школ к согласованной дате по приложению A.1. Округ своевременно передаёт материалы, исходные данные и доступы, назначает администраторов, сообщает о расхождениях и письменно подтверждает приёмку после их устранения.',
-      'Company deploys the District and school systems and websites by the agreed date in Exhibit A.1. District provides timely access, materials and initial data, designates administrators, reports discrepancies and confirms acceptance in writing after they are resolved.'),
+    (districtSite ? t('Компания развёртывает системы и сайты Округа и школ к согласованной дате по приложению A.1. ',
+      'Company deploys the District and school systems and websites by the agreed date in Exhibit A.1. ') :
+      t('Компания развёртывает системы и сайты школ к согласованной дате по приложению A.1. ',
+        'Company deploys the school systems and websites by the agreed date in Exhibit A.1. '))+
+    t('Округ своевременно передаёт материалы, исходные данные и доступы, назначает администраторов, сообщает о расхождениях и письменно подтверждает приёмку после их устранения.',
+      'District provides timely access, materials and initial data, designates administrators, reports discrepancies and confirms acceptance in writing after they are resolved.'),
     t('Округ отвечает за законность публикаций и своевременный отзыв доступа. Компания принимает заявки, сообщает о плановых перерывах и устраняет воспроизводимые отклонения согласно приложению A. За исключением мер по разделу 7, изменения, сокращающие согласованные функции, требуют письменного одобрения Округа.',
       'District is responsible for lawful publication and prompt access revocation. Company handles support requests, gives notice of scheduled outages and corrects reproducible issues under Exhibit A. Except for measures under section 7, changes that reduce agreed functionality require written District approval.')
   ]);
@@ -216,8 +230,12 @@ function agreement(d,ready) {
       'Display ends at the start of the corresponding day after the number of months in Exhibit A, or at the start of that month’s last day if no corresponding day exists, Pennsylvania time. Expiration during display does not restart the clock.'),
     t('До конца показа Компания без промедления восстанавливает полный доступ при погашении бесспорного долга и наличии действующего срока лицензии. Если срок истёк, требуется также вступившее в силу письменное продление. Одна лишь оплата старого долга срок не продлевает.',
       'Before display ends, Company promptly restores full access once any undisputed arrears are paid and a license term is in effect. If the term expired, a written renewal must also take effect. Paying old arrears alone does not renew the term.'),
-    t('Если основания ограничения не устранены к концу показа, договор в части оказания услуг и лицензия прекращаются, Компания полностью отключает сайты и систему Округа. Дальнейший запуск требует нового письменного соглашения. Показ не продлевает срок и не отменяет ранее возникший долг. За один лишь показ лицензионная плата не начисляется.',
-      'If the grounds for restriction remain at the end of display, the service term and license end and Company shuts down all District websites and platform services under this agreement. Restart requires a new written agreement. Display neither extends the term nor cancels existing debts. No license fee accrues for display alone.'),
+    (districtSite ? t('Если основания ограничения не устранены к концу показа, договор в части оказания услуг и лицензия прекращаются, Компания полностью отключает сайты и систему Округа. ',
+      'If the grounds for restriction remain at the end of display, the service term and license end and Company shuts down all District websites and platform services under this agreement. ') :
+      t('Если основания ограничения не устранены к концу показа, договор в части оказания услуг и лицензия прекращаются, Компания полностью отключает сайты и системы школ по этому договору. ',
+        'If the grounds for restriction remain at the end of display, the service term and license end and Company shuts down all school websites and systems under this agreement. '))+
+    t('Дальнейший запуск требует нового письменного соглашения. Показ не продлевает срок и не отменяет ранее возникший долг. За один лишь показ лицензионная плата не начисляется.',
+      'Restart requires a new written agreement. Display neither extends the term nor cancels existing debts. No license fee accrues for display alone.'),
     t('При ограничении и прекращении Компания обеспечивает защищённую выгрузку данных Округа в согласованном машиночитаемом формате независимо от долга. Отключение не означает удаление данных. Компания подтверждает удаление копий по графику приложения об обработке данных и защищает обязательные к хранению записи. При прекращении по п. 7.1 доступ отзывается сразу, если стороны письменно не согласовали иное. Стороны сверяют услуги, платежи и возвраты.',
       'On restriction and exit, Company provides secure export of District data in an agreed machine-readable format regardless of debt. Shutdown does not erase data. Company certifies deletion on the data addendum schedule and safeguards legally retained records. Access ends immediately upon termination under 7.1 unless otherwise agreed in writing. The parties reconcile services, payments and refunds.')
   ]);
@@ -242,7 +260,7 @@ function agreement(d,ready) {
       [t('Количество школ','Number of schools'),count('schools')],
       [t('Количество учеников','Number of students'),count('students')],
       [t('Дата и правило подсчёта','Census date and method'),value('census')],
-      [t('Модули','Modules'),Object.entries(modules()).filter(([k])=>d[k]).map(([,v])=>v.split(' — ')[0]).join(', ')||missing()],
+      [t('Модули','Modules'),Object.entries(modules(districtSite)).filter(([k])=>d[k]).map(([,v])=>v.split(' — ')[0]).join(', ')||missing()],
       [t('Поддержка','Support'),value('support')],
       [t('Устранение нарушения','Cure period'),cureText(d)||missing()],
       [t('Показ без редактирования, мес. (§ 7)','View-only period, months (§ 7)'),value('viewMonths')],
@@ -251,9 +269,9 @@ function agreement(d,ready) {
       'For each added service the parties specify scope, limits and deliverables. Unlisted services and work carry no fee without a signed amendment.')+'</p>');
   const rolloutDetails = section('deployment','A.1',t('Первоначальное развёртывание','Initial deployment'),[],
     facts(deploymentSchedule(d))+
-    '<p>'+deliveryCommitment+'</p><p><strong>'+deployment.early+'</strong></p>'+
+    '<p>'+deliveryCommitment(districtSite)+'</p><p><strong>'+deployment.early+'</strong></p>'+
     t('<h3>Состав работ и передача доступа</h3>','<h3>Scope of work and access handover</h3>')+
-    facts([...deployment.scope,[t('Проверка и приёмка','Review and acceptance'),value('delivery')]]));
+    facts([...deployment.scopeFor(districtSite),[t('Проверка и приёмка','Review and acceptance'),value('delivery')]]));
   const {base,amounts,subtotal,rate,taxable,tax,total} = price(d);
   function line(label,unit,amount,key) {
     const flag = rate && key ? '<small>'+ (d['tax_'+key]?t('Облагается','Taxable'):t('Не облагается','Nontaxable'))+'</small>'+(d['tax_'+key]?'<span class="taxmark"> *</span>':'') : '';
@@ -264,8 +282,8 @@ function agreement(d,ready) {
   const lines = line(license,d.base?per(base):'—',d.base&&d.students?base*d.students:null,'license')+
     line(t('Индексация CPI-U','CPI-U adjustment'),'0%',0)+
     line(t('Корректировка MDS','MDS adjustment'),t('0% · публичный тариф','0% · published rate'),0)+
-    serviceKeys.filter(k=>money(d[k])).map(k=>line(services()[k],
-      k==='hosting'?t('Весь округ, 1 год','Entire district, one year'):k==='custom'?t('Разово на округ','Once per district'):usd(money(d[k]))+' × '+count('schools')+' × 12',
+    serviceKeys.filter(k=>hasService(d,k)).map(k=>line(services()[k],
+      k==='hosting'?t('Весь округ, 1 год','Entire district, one year'):oneTimeService(k)?t('Разово на округ','Once per district'):usd(money(d[k]))+' × '+count('schools')+' × 12',
       d.schools || !monthlyPerSchool(k) ? amounts[k] : null,k)).join('');
   const table = '<table><thead><tr><th>'+t('Позиция','Item')+'</th><th>'+t('Расчёт','Calculation')+'</th><th>'+t('Год 1, USD','Year 1, USD')+'</th></tr></thead><tbody>'+lines+'</tbody></table>'+(rate?'<div class="taxlegend">'+t('* Облагается налогом с продаж.','* Subject to sales tax.')+'</div>':'');
   const summary = facts([
@@ -291,6 +309,9 @@ function agreement(d,ready) {
     (amounts.hosting ? (legacyHosting(d)
       ? t('Годовую стоимость хостинга для всего округа распределяют пропорционально длительности расчётных периодов. ','The District’s annual hosting fee is prorated by the length of each billing period. ')
       : t('Округ оплачивает хостинг полностью в начале каждого договорного года. ','District pays the full hosting fee at the beginning of each contract year. ')) : '')+
+    (amounts.districtApi ? t(
+      'Округ оплачивает настройку API округа один раз в полном объёме за период, включающий дату начала оказания услуг. ',
+      'District pays the full district API setup fee once, in the billing period that includes the service start date. ') : '')+
     (amounts.custom && !legacyDevelopment(d) ? t(
       'Округ оплачивает доработку функционала один раз в полном объёме за период, включающий дату начала оказания услуг, независимо от длительности работ. ',
       'District pays the entire custom development fee once, in the billing period that includes the service start date, regardless of how long the work takes. ') : '')+
@@ -463,8 +484,9 @@ function prepareDraft(d) {
   for (const [key,value] of Object.entries(translated)) {
     if (!d[key]) d[key]=value;
   }
-  if (!Object.keys(modules()).some(key=>d[key])) {
-    for (const key of Object.keys(modules())) d[key]=true;
+  const moduleKeys=Object.keys(modules(includesDistrictSite(d.basis)));
+  if (!moduleKeys.some(key=>d[key])) {
+    for (const key of moduleKeys) d[key]=true;
   }
   d.defaultsVersion=1;
 }
@@ -671,25 +693,13 @@ function resetEvidence(){
 // Calendar-month fractions match Pricing Strategy, including leap-day and short-month boundaries.
 function periodTotal(d,netOnly=false){
   if(!d.start||!d.billFrom||!d.billThrough||d.billThrough<d.billFrom||d.billFrom<d.start||d.billThrough>end(d.start,1))return null;
-  const at=n=>{
-    const dt=new Date(d.start+'T00:00:00Z');
-    const month=dt.getUTCMonth()+n;
-    dt.setUTCMonth(month);
-    if(dt.getUTCMonth()!==month%12)dt.setUTCDate(1);
-    return +dt;
-  };
-  const position=day=>{
-    let i=0;
-    while(i<12 && at(i+1)<=day)i++;
-    return i+(day-at(i))/(at(i+1)-at(i));
-  };
-  const a=position(Date.parse(d.billFrom)),z=position(Date.parse(d.billThrough)+86400000);
-  const part=(cents,divisor)=>Math.round(cents*z/divisor)-Math.round(cents*a/divisor);
+  const period=billingAllocation(d.start,new Date(d.billFrom),new Date(d.billThrough));
   const p=price(d);
+  if(!Number.isSafeInteger(p.subtotal))return null;
   let net=0,taxable=0;
   for(const [k,value] of Object.entries(p.amounts)){
-    const amount=k==='custom'?developmentCharge(d):k==='license'?part(value,12):
-      k==='hosting' && !legacyHosting(d)?hostingForPeriod(value,a,z):part(value/12,1);
+    const amount=oneTimeService(k)?oneTimeCharge(d,k):
+      k==='hosting' && !legacyHosting(d)?hostingForPeriod(value,period.start,period.end):period.portion(value,12);
     net+=amount;
     if(d['tax_'+k])taxable+=amount;
   }
@@ -705,7 +715,7 @@ function linkProblems(d){
   if(d.start!==s.start)issues.push(t('дата начала оказания услуг','service start date'));
   if(+d.years!==s.years)issues.push(t('срок договора','contract term'));
   if(money(d.base)!==money(s.rate)||
-    serviceKeys.some(k=>money(d[k])!==money(s.extras[k])))issues.push(t('ставка или услуги','rate or services'));
+    serviceKeys.some(k=>hasService(d,k)!==hasService(s.extras,k) || money(d[k])!==money(s.extras[k])))issues.push(t('ставка или услуги','rate or services'));
   if(s.tax!=='pending' && (d.tax!==s.tax || (collects(d)&&['license',...serviceKeys].some(k=>
     (k==='license'||money(d[k])) && d['tax_'+k]!==s.taxable[k]))))issues.push(t('налоги','tax'));
   if(d.billFrom!==s.from || d.billThrough!==s.through)issues.push(t('период','period'));
@@ -818,6 +828,10 @@ function identity(d) {
 }
 function editor(snapshot,record) {
   const previous=snapshot && f('district') ? read() : null;
+  const basis=snapshot || (record?.fields || data).basis;
+  const districtSite=includesDistrictSite(basis);
+  // A valid volume quote can exceed the standalone editor's default entry limit.
+  const serviceMax=key=>Math.max(key==='hosting'?maxAnnualHosting:1_000_000,Number(basis?.extras?.[key] || 0));
   $('#resume').hidden=true;
   dirty=!!snapshot || !!record;
   imported=!!snapshot || !!record?.imported;
@@ -836,7 +850,7 @@ function editor(snapshot,record) {
     '<div class="panel wide" id="selection">'+note(t('Численность учитывается только по выбранным школам.','Enrollment includes only the selected schools.'))+
     field('sites',t('Приложение C · по одной школе в строке','Exhibit C · one school per line'),'area','maxlength="200000"')+'</div>'+
     heading(t('Представитель округа','District representative'))+people('sd')+heading('Mega Digital LLC')+people('co');
-  const dateLimits='min="1900-01-01" max="9998-12-31"';
+  const dateLimits='min="1900-01-01" max="9999-12-31"';
   const schedule=field('signed',signingLabel,'date',dateLimits)+field('start',serviceLabel,'date',dateLimits)+
     '<label>'+t('Срок договора','Contract term')+'<span class="term-input"><input type="number" name="years" min="1" max="100" step="1" value="'+safe(data.years)+'"><span>'+t('лет','years')+'</span></span></label>'+
     '<label>'+t('Дата окончания договора','Contract end date')+'<output id="range"></output></label>'+
@@ -844,10 +858,10 @@ function editor(snapshot,record) {
     heading(t('Первоначальное развёртывание','Initial deployment'))+
     '<div class="wide deployment-plan" id="contractDeployment" aria-live="polite"></div>'+
     t('<details class="wide deployment-scope"><summary>Сроки и состав работ</summary>','<details class="wide deployment-scope"><summary>Timeline and scope of work</summary>')+
-    note(deliveryCommitment)+note(deployment.early)+
-    deployment.scope.map(([name,description])=>'<p><b>'+name+'.</b> '+description+'</p>').join('')+'</details>'+
+    note(deliveryCommitment(districtSite))+note(deployment.early)+
+    deployment.scopeFor(districtSite).map(([name,description])=>'<p><b>'+name+'.</b> '+description+'</p>').join('')+'</details>'+
     heading(t('Модули в поставке','Included modules'))+
-    Object.entries(modules()).map(([key,name])=>check(key,name)).join('')+
+    Object.entries(modules(districtSite)).map(([key,name])=>check(key,name)).join('')+
     field('delivery',t('Проверка и приёмка сайтов и систем','Review and acceptance of websites and systems'),'area')+
     field('support',t('Канал поддержки, часы работы и сроки реакции','Support channel, hours and response times'),'area')+
     numeric('cureDays',t('Срок устранения с получения уведомления, дней','Cure period from notice, days'),1,3650,1)+
@@ -865,8 +879,9 @@ function editor(snapshot,record) {
     check('indexChecked',t('Сверил месяц и опубликованный индекс CUUR0000SA0 с BLS.','I checked the month and published CUUR0000SA0 value with BLS.'))+'</div>'+
     heading(t('Дополнительные услуги','Additional services'))+
     serviceKeys.map(key=>key==='hosting'
-      ? numeric(key,t('Хостинг · USD за весь округ в год','Hosting · USD per district per year'),0,maxAnnualHosting)
-      : numeric(key,services()[key]+(key==='custom'?t(' · USD за округ, разово',' · USD per district, one time'):t(' · USD за школу в месяц',' · USD per school per month')))).join('')+
+      ? numeric(key,t('Хостинг · USD за весь округ в год','Hosting · USD per district per year'),0,serviceMax(key))
+      : oneTimeService(key) ? numeric(key,services()[key]+t(' · USD за округ, разово',' · USD per district, one time'),0,serviceMax(key),.01,key==='districtApi'?'readonly':'')
+      : numeric(key,services()[key]+t(' · USD за школу в месяц',' · USD per school per month'),0,serviceMax(key))).join('')+
     field('notice',t('Срок предоставления расчёта до начала года и порядок согласования','Advance notice of annual pricing and approval process'),'area')+
     heading(t('Оплата','Payment'))+
     picker('payMode',t('Способ оплаты','Payment method'),paymentMethods())+
@@ -966,7 +981,8 @@ function refresh(){
   summary.hidden=!d.billFrom||!d.billThrough||!Number.isSafeInteger(totalForDates);
   summary.textContent=summary.hidden?'':date(d.billFrom)+' – '+date(d.billThrough)+' · '+usd(totalForDates)+
     (d.tax==='pending'?t(' до налога',' before tax'):'')+
-    (developmentCharge(d)?t(' · Включена разовая доработка.',' · Includes one-time development.'):'');
+    (oneTimeCharge(d,'districtApi')?t(' · Включена настройка API округа.',' · Includes district API setup.'):'')+
+    (oneTimeCharge(d,'custom')?t(' · Включена разовая доработка.',' · Includes one-time development.'):'');
   $('#identity').textContent=d.ref+' · '+t('Составлен ','Prepared ')+date(d.issued);
   const item=districts.find(row=>row.id===d.preset);
   f('district').readOnly=!!(d.linked && item && d.district===item.name);
@@ -986,7 +1002,8 @@ function refresh(){
   $('#range').textContent=valid && !end(d.start,d.years).startsWith('+')?date(end(d.start,d.years)):'—';
   $('#indices').hidden=!indexed(d);
   $('#taxlines').hidden=!collects(d);
-  for(const key of serviceKeys) f('tax_'+key).parentElement.hidden=!money(d[key]);
+  f('districtApi').parentElement.hidden=!money(d.districtApi);
+  for(const key of serviceKeys) f('tax_'+key).parentElement.hidden=!hasService(d,key);
   f('proof').parentElement.hidden=!documented(d);
   const p=price(d);
   const taxLines=[t('Первый год до налога — ','Year one before tax — ')+usd(p.subtotal)];
@@ -1116,6 +1133,9 @@ form.onsubmit=async e=>{
   }
 
   if(d.sdMail && d.sdMail.toLowerCase()===d.coMail.toLowerCase())return errorAt('sdMail',t('Укажите разные адреса сторон.','Use different emails for each party.'));
+  const annual=price(d);
+  if([annual.subtotal,annual.total].some(n=>n!==null && !Number.isSafeInteger(n)))
+    return errorAt('base',t('Сумма слишком велика для точного расчёта в центах. Проверьте ставки и количество школ.','Total exceeds cent precision. Check rates and the school count.'));
   if(d.start && !/^\d{4}-\d{2}-\d{2}$/.test(d.start))return errorAt('start',t('Проверьте дату.','Check the date.'));
   if(d.start && d.years && end(d.start,d.years).startsWith('+'))return errorAt('years',t('Дата окончания выходит за пределы 9999 года.','End date must not exceed year 9999.'));
   if((d.billFrom || d.billThrough) && (!d.billFrom || !d.billThrough || d.billFrom>d.billThrough))
@@ -1140,7 +1160,8 @@ form.onsubmit=async e=>{
     if(d.payMode==='auto')required.push('payCycle');
     const missing=required.find(k=>!d[k]);
     if(missing)return errorAt(missing,t('Заполните поле для выпуска. Для проекта снимите отметку на шаге 4.','Required for issuance. Clear the confirmation in step 4 to keep a draft.'));
-    if(!Object.keys(modules()).some(k=>d[k]))return errorAt('hub',t('Выберите модули.','Choose included modules.'));
+    const moduleKeys=Object.keys(modules(includesDistrictSite(d.basis)));
+    if(!moduleKeys.some(k=>d[k]))return errorAt(moduleKeys[0],t('Выберите модули.','Choose included modules.'));
     if(d.tax==='pending')return errorAt('tax',t('Подтвердите налоговый статус.','Confirm the tax status.'));
   }
   if(d.coverage==='all')d.sites='';
@@ -1209,6 +1230,7 @@ function fillFromPricing(s,previous) {
     const sameTax=prior.tax===fields.tax;
     const sameMethod=prior.payMode===fields.payMode;
     for(const key of Object.keys(fields)) {
+      if(key==='districtApi')continue;
       if(key.startsWith('tax_') && !sameTax)continue;
       if(!sameMethod && ['due','payCycle','invoiceRef'].includes(key))continue;
       if(previous[key]!=null && String(prior[key]??'')===String(fields[key]??'')) {
@@ -1216,7 +1238,8 @@ function fillFromPricing(s,previous) {
       }
     }
   }
-  const draft={...source,...fields,ready:false,district:s.district,preset:s.districtId};
+  const draft={...source,...fields,basis:s,ready:false,district:s.district,preset:s.districtId};
+  if(same && !includesDistrictSite(previous.basis) && includesDistrictSite(s))draft.hub=true;
   draft.proof=same && documented(draft) && previous.tax===draft.tax ? previous.proof : '';
   if(same) updateCalculatedTerms(draft,calculatedTerms(previous));
   else prepareDraft(draft);

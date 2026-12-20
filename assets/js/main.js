@@ -1,12 +1,21 @@
 'use strict';
 
+let priorIndex;
+$('cpiCurrent').addEventListener('focus', () => {
+  if (Number.isFinite(readDecimal('cpiCurrent')))
+    priorIndex = {cpiSource,cpiObservationMonth,cpiFetchedAt};
+});
 for (const id of [...CPI_INPUT_IDS, ...CPI_CHECK_IDS])
-  $(id).addEventListener('input', () => {
+  $(id).addEventListener('input', (event) => {
     if (id === 'cpiCurrent') {
       cpiEditRevision++;
-      cpiSource = 'manual';
-      cpiObservationMonth = cpiLocalMonth();
-      cpiFetchedAt = null;
+      if (event.detail?.restore && priorIndex) {
+        ({cpiSource,cpiObservationMonth,cpiFetchedAt} = priorIndex);
+      } else {
+        cpiSource = 'manual';
+        cpiObservationMonth = cpiLocalMonth();
+        cpiFetchedAt = null;
+      }
       if (cpiLoadState !== 'loading') cpiLoadState = 'idle';
     }
     render();

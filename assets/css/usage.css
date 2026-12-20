@@ -120,8 +120,10 @@
   #aiLimitRows:not(:has(div,small:not([hidden]))) {display:none}
   #aiLimitRows small {color:var(--error);font-size:12px}
   #usage #channelNote {display:block;color:var(--ink)}
-  #trafficTotals {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
-  #usage #telBreakdown {margin:10px 0 16px}
+  #trafficTotals {grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 16px}
+  #trafficTotals>div:nth-last-child(-n+3) {grid-column:1/-1}
+  #trafficTotals>div:nth-last-child(3) {border-top:1px solid var(--line);padding-top:10px}
+  #trafficTotals>div:last-child b {color:var(--green)}
   #planComparison>div+div,#monthlyBudget>div:last-child:not(:first-child) {border-top:1px solid var(--line);padding-top:10px}
   #planComparison b,#monthlyBudget>div:last-child b {font-size:16px;color:var(--green)}
   #usage .mail-line {

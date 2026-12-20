@@ -24,15 +24,22 @@ const deployment = (() => {
     ['Administrators', 'Company creates an administrator account in each system and securely transfers access to the person designated by District. The administrator of each system creates all other accounts.']
   ]);
 
-  function plan(schools) {
+  function scopeFor(districtSite) {
+    if (districtSite) return scope;
+    return [[scope[0][0],tr(
+      'Для каждой школы Компания развёртывает независимую систему с панелью управления и публичным сайтом на отдельном домене. Сайт Округа в поставку не входит.',
+      'Company deploys an independent system for each school, with an admin panel and a public website on its own domain. The District website is excluded.'
+    )],...scope.slice(1)];
+  }
+  function plan(schools,districtSite=true) {
     const n = Number(schools);
     if (!Number.isSafeInteger(n) || n < 1 || n > 10000) return null;
     const weeks = Math.ceil(n / batchSize);
     const schoolDays = weeks * batchDays;
-    const total = districtDays + schoolDays;
+    const total = (districtSite ? districtDays : 0) + schoolDays;
     return {
       leadDays: total,
-      district: days(districtDays),
+      district: districtSite ? days(districtDays) : '',
       sites: quantity(n, 'школьный сайт', 'школьных сайта', 'школьных сайтов', 'school website'),
       schools: days(schoolDays) + ' (' + quantity(weeks, 'неделя', 'недели', 'недель', 'week') + ')',
       total: duration(total)
@@ -40,8 +47,8 @@ const deployment = (() => {
   }
 
   // ISO calendar dates stay independent of local time and daylight saving changes.
-  function suggestedStart(signed, schools) {
-    const schedule = plan(schools);
+  function suggestedStart(signed, schools, districtSite) {
+    const schedule = plan(schools,districtSite);
     if (!signed || !schedule) return '';
     const day = new Date(signed + 'T00:00:00Z');
     day.setUTCDate(day.getUTCDate() + schedule.leadDays);
@@ -59,9 +66,9 @@ const deployment = (() => {
       return;
     }
     const { district, sites, schools, total } = schedule;
-    element.innerHTML = '<div><span>' + tr('Система и сайт округа','District system and website') + '</span><strong>' + district + '</strong></div>' +
+    element.innerHTML = (district ? '<div><span>' + tr('Система и сайт округа','District system and website') + '</span><strong>' + district + '</strong></div>' : '') +
       '<div><span>' + sites + '</span><strong>' + schools + '</strong></div>' +
       '<div><span>' + tr('Ориентировочный срок','Estimated setup time') + '</span><strong>' + total + '</strong></div>';
   }
-  return { plan, render, summary, suggestedStart, daysBetween, duration, early, scope };
+  return { plan, render, summary, suggestedStart, daysBetween, duration, early, scopeFor };
 })();
