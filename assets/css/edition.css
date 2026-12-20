@@ -1,0 +1,60 @@
+/* Shared screen styles for both Education stages. Printing uses the original document styles. */
+.edition-heading { display:none }
+@media screen {
+  :root.embedded {
+    --font:"Segoe UI",Arial,sans-serif;
+    --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+    --edge:clamp(21px,4.93vw,58px);
+    --inset:clamp(16px,2.4vw,29px);
+    --gap:clamp(14px,2.6vh,28px);
+    --top-space:clamp(21px,4.1vh + 3px,54px);
+    --ink:#10232b; --muted:#50666c; --line:#d9e3e0; --green:#17634e;
+    --paper:#f0f5f3; --panel:#fff; --tile:#fbfdfc; --soft:#e9f3ef;
+    --select:#d6f4e6; --select-line:#419a79; --pill:#e9f1ef;
+    --tint:radial-gradient(ellipse at 0 0,#d6f4e5,transparent 75%),#f1f8f5;
+    --tint-line:#c9e3d7;
+    --brand-gradient:linear-gradient(108deg,#117450,#17638b);
+    scrollbar-color:#aec3ba transparent;
+  }
+  :root.embedded[data-theme=dark] {
+    --ink:#e6f1f4; --muted:#aec2ca; --green:#86e4bc; --line:#304452;
+    --paper:#101d2a; --panel:#172836; --tile:#192e3c; --soft:#203945;
+    --select:#17463e; --select-line:#469f82; --pill:#213f45;
+    --tint:radial-gradient(ellipse at 0 0,#1b443d,transparent 75%),#142b31;
+    --tint-line:#31574f;
+    scrollbar-color:#3d5e67 transparent;
+  }
+  .embedded body { font:15px/1.45 var(--font); background:var(--paper); color:var(--ink); }
+  .embedded :is(button,input,textarea,select) { font-family:var(--font); }
+  .embedded .edition-heading {
+    display:flex; flex-wrap:wrap; align-items:baseline; gap:9px 22px;
+    margin:0 0 clamp(19px,3.1vh,34px);
+  }
+  .embedded .edition-kicker {
+    display:flex; align-items:center; gap:9px; color:var(--green);
+    margin-left:auto; white-space:nowrap;
+    text-transform:uppercase; letter-spacing:.105em; font:700 11px/1.4 var(--mono);
+  }
+  .embedded .edition-kicker::before { content:""; width:7px; height:7px; border-radius:2px; background:#187b5e; }
+  .embedded[data-theme=dark] .edition-kicker::before { background:#55e2ad; }
+  .embedded .edition-heading h1 {
+    box-sizing:border-box; flex:0 0 100%; max-width:none; margin:0; letter-spacing:-.07em; color:var(--ink);
+    font:750 clamp(36px,7.35vw,88px)/1.04 var(--font); overflow-wrap:anywhere;
+  }
+  .embedded:lang(ru) .edition-heading h1 { letter-spacing:-.06em; }
+  .embedded .edition-heading p { flex:1 1 auto; margin:0; color:var(--muted); font-size:clamp(14px,1.74vw,18px); }
+  .embedded :focus-visible { outline-color:#21936e; }
+  @media (max-height:665px) {
+    :root.embedded { --top-space:18px; }
+    .embedded .edition-heading h1 { font-size:clamp(34px,6.25vw,65px); }
+    .embedded .edition-heading { margin-bottom:16px; }
+  }
+  @media (max-width:720px) {
+    :root.embedded { --edge:17px; --inset:16px; --top-space:20px; }
+    .embedded .edition-heading h1 { font-size:clamp(32px,9vw,55px); }
+  }
+  @media (max-width:380px) {
+    :root.embedded { --edge:12px; --inset:12px; }
+    .embedded .edition-kicker { font-size:10px; }
+  }
+}

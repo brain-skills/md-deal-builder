@@ -1,0 +1,185 @@
+/* Publication calendar from the admin panel, using the calculator theme. */
+#invoiceForm input[type='date'] {
+  cursor: pointer;
+  padding-right: 35px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%237b958e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M16 3v4M8 3v4M3 11h18'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+#invoiceForm input[type='date']::-webkit-calendar-picker-indicator {
+  display: none;
+}
+#invoiceForm input[aria-expanded='true'] {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--focus-soft);
+}
+#invoiceCalendar {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(316px, calc(100vw - 16px));
+  max-width: none;
+  max-height: calc(100dvh - 16px);
+  padding: 12px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 16px 56px #0003;
+  font-size: 13px;
+  overscroll-behavior: contain;
+}
+#invoiceCalendar::backdrop {
+  background: #0002;
+}
+.calendar-heading,
+.calendar-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.calendar-heading h2 {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, #37b781, #269dcb) 1;
+}
+#invoiceCalendar button {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: 550 12px Inter, sans-serif;
+  cursor: pointer;
+}
+#invoiceCalendar button span {
+  display: flex;
+}
+#invoiceCalendar button:hover:enabled {
+  background: var(--hover);
+  color: var(--green);
+}
+#invoiceCalendar button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+#invoiceCalendar button:focus-visible,
+#calendarYear:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+#invoiceCalendar #calendarClose {
+  border: 1px solid var(--line);
+  width: 32px;
+  color: var(--muted);
+}
+.calendar-nav {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 76px 26px;
+  gap: 6px;
+  align-items: center;
+  margin: 10px 0 6px;
+}
+.calendar-nav :is(select, input) {
+  min-width: 0;
+  height: 36px;
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 12px Inter, sans-serif;
+  border: 1px solid var(--field-line);
+  padding: 0 8px;
+}
+.calendar-nav select {
+  padding-right: 22px;
+}
+.calendar-nav .chevron {
+  right: 6px;
+}
+#calendarDays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+#calendarDays > span {
+  text-align: center;
+  font-size: 11px;
+  padding: 3px 0;
+  color: var(--muted);
+}
+#calendarDays button[aria-current='date'] {
+  box-shadow: inset 0 0 0 1px var(--accent-green);
+  color: var(--green);
+}
+#invoiceCalendar #calendarDays button[aria-pressed='true'],
+#invoiceCalendar #calendarApply {
+  background: linear-gradient(110deg, #18845b, #197aa5);
+  color: white;
+  font-weight: 650;
+}
+.calendar-actions {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+#calendarApply {
+  width: 85px;
+}
+#invoiceCalendar #calendarApply:hover:enabled {
+  filter: brightness(1.1);
+}
+
+/* Billing periods and calendar month menu sizes. */
+@supports (appearance: base-select) {
+  #billingDates optgroup {
+    text-align: left;
+    color: var(--muted);
+    font-size: 11px;
+    padding: 8px 4px 4px;
+  }
+  #billingDates optgroup + optgroup {
+    border-top: 1px solid var(--line);
+  }
+  #billingDates option {
+    color: var(--ink);
+    font-weight: 500;
+    font-size: 13px;
+  }
+  #calendarMonth::picker(select) {
+    min-width: 155px;
+  }
+}
+@media (max-width: 380px) {
+  #invoiceForm input[type='date'] {
+    background-position: right 5px center;
+    padding-right: 25px;
+  }
+  #billingDates option {
+    font-size: 11px;
+    padding-inline: 5px;
+  }
+}
+@media (max-height: 420px) {
+  #invoiceCalendar {
+    padding-block: 7px;
+  }
+  #invoiceCalendar #calendarDays button {
+    height: 25px;
+  }
+  .calendar-nav {
+    margin-block: 4px;
+  }
+  .calendar-actions {
+    padding-top: 4px;
+    margin-top: 4px;
+  }
+}

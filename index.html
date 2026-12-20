@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="ru" class="embedded" data-view="estimate">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Расчёт стоимости лицензий Mega Digital Space по школьным округам Пенсильвании на один год договора."
+    />
+    <title>Deal Builder · Mega Digital</title>
+    <meta name="referrer" content="no-referrer">
+    <link rel="icon" href="assets/images/mega-digital.svg">
+    <script src="assets/js/theme-init.js"></script>
+    <link data-calc rel="stylesheet" href="assets/css/main.css" />
+    <link data-calc rel="stylesheet" href="assets/css/pricing.css" />
+    <link data-calc rel="stylesheet" href="assets/css/cpi-dates.css" />
+    <link data-calc rel="stylesheet" href="assets/css/invoice-dialog.css" />
+    <link data-calc rel="stylesheet" href="assets/css/invoice-calendar.css" />
+    <script defer src="assets/js/language.js"></script>
+    <script defer src="assets/js/inter.js"></script>
+    <script defer src="assets/js/districts.js"></script>
+    <script defer src="assets/js/i18n.js"></script>
+    <script defer src="assets/js/icons.js"></script>
+    <script defer src="assets/js/calculator.js"></script>
+    <script defer src="assets/js/inflation.js"></script>
+    <script defer src="assets/js/cpi-dates.js"></script>
+    <script defer src="assets/js/validation.js"></script>
+    <script defer src="assets/js/deployment.js"></script>
+    <script defer src="assets/js/usage.js"></script>
+    <script defer src="assets/js/hosting.js"></script>
+    <script defer src="assets/js/pricing.js"></script>
+    <script defer src="assets/js/sales-tax.js"></script>
+    <script defer src="assets/js/state.js"></script>
+    <script defer src="assets/js/invoice-template.js"></script>
+    <script defer src="assets/js/invoice.js"></script>
+    <script defer src="assets/js/invoice-help.js"></script>
+    <script defer src="assets/js/invoice-calendar.js"></script>
+    <script defer src="assets/js/theme.js"></script>
+    <script defer src="assets/js/main.js"></script>
+    <link rel="stylesheet" data-contract media="not all" href="assets/css/workspace.css">
+<style data-contract media="not all" id="paper">
+*{box-sizing:border-box}
+:root{--ink:#102c2a;--body:#2d403f;--pine:#096448;--quiet:#536b66;--line:#d8e4df;--wash:#f0f5f3;color-scheme:light;scroll-padding-top:96px}
+body{margin:0;color:var(--ink);background:var(--wash);font:15px/1.5 Inter,"Segoe UI",Arial,sans-serif}
+[hidden]{display:none!important}
+button,select,input,textarea{font:inherit;color:inherit;min-width:0}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #227bb2;outline-offset:3px}
+h1,h2,h3,p,dl,dd{margin:0}
+article{color:var(--body);font:16px/1.56 Arial,sans-serif;overflow-wrap:anywhere;min-width:0}
+.page{background:white;border:1px solid var(--line);box-shadow:0 3px 13px #0c392e07;border-radius:14px;padding:clamp(24px,4vw,56px) clamp(24px,4.6vw,66px)}
+.page+.page{margin-top:22px}
+.head{position:relative;isolation:isolate;border-bottom:1px solid #c1d6ce;padding-bottom:24px}
+.campus{position:absolute;right:-3%;width:43%;bottom:52px;z-index:-1}
+.eyebrow,.meta,.state,.role,.caption,.blank,.sig small{font:550 13px/1.45 Inter,"Segoe UI",Arial,sans-serif;color:var(--quiet)}
+.eyebrow,.role{font-size:11px;font-weight:700;color:var(--pine);text-transform:uppercase;letter-spacing:.105em}
+.eyebrow{display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:"";width:24px;border-top:2px solid #199470}
+h1,h2,h3{font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);line-height:1.2;letter-spacing:-.025em}
+h1{font-size:clamp(32px,3.45vw,48px);letter-spacing:-.045em;font-weight:670;line-height:1.09;margin:20px 0 12px;max-width:63%}
+.subtitle{font:450 16px/1.5 Inter,Arial,sans-serif;color:#4a6660;max-width:60%}
+.meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 0;margin-top:28px;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.meta span:first-child{white-space:nowrap}.meta span+span:before{content:"";border-left:1px solid #c5d5cf;margin:0 14px}
+.state{font-size:12px;display:inline-flex;align-items:center;gap:7px;border-radius:6px;background:#fff5df;color:#80500c;padding:4px 10px;margin-left:auto}
+.state:before{content:"";width:6px;height:6px;border-radius:50%;background:#d18c1f}
+.state.reviewed{background:#edf7f2;color:var(--pine)}
+.state.reviewed:before{background:var(--pine)}
+section+section,.head+section{margin-top:32px}
+h2{font-size:23px;display:flex;align-items:baseline;gap:13px;font-weight:650;margin-bottom:16px;color:#114c40}
+h2 span{font-size:.72em;font-weight:550;color:#25836d;letter-spacing:0;font-variant-numeric:tabular-nums}
+h3{font-size:16px;margin:18px 0 8px}
+section p+p{margin-top:11px}
+.clause{font-weight:700;margin-right:6px;color:var(--ink)}
+.parties,.sign{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.parties{margin:19px 0;background:#f4f8f6;padding:20px 22px;border-radius:10px}
+.parties>div+div{border-left:1px solid #cfdfd9;padding-left:24px}
+.role{display:flex;gap:8px;align-items:center}
+.role svg{width:18px;height:18px}
+.parties h3,.sign h3{margin:8px 0 4px}
+.parties p,.sig p{font-size:14px;line-height:1.45;margin:3px 0}
+.blank{color:#667872;font-weight:450;font-style:italic}
+.facts{border-top:1px solid var(--line);margin:16px 0}
+.facts>div,.totals>div{display:grid;grid-template-columns:36% minmax(0,1fr);gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+dt{color:var(--quiet)}
+dd{white-space:pre-line}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.4;table-layout:fixed}
+td,th{border-bottom:1px solid var(--line);text-align:left;padding:11px 7px;vertical-align:top}
+th{font-weight:600;background:#f2f7f5;color:#264d43;font-size:14px}
+td:last-child,th:last-child,dd.num{text-align:right;font-variant-numeric:tabular-nums}
+td:last-child,th:last-child{width:26%}
+td:first-child,th:first-child{width:36%}
+.taxmark,.taxlegend{display:none}td small{display:block;color:var(--quiet)}
+.totals{margin:10px 0 16px}
+.totals>div{grid-template-columns:minmax(0,1fr) auto;padding:6px 7px}
+.totals>div:last-child{font-weight:bold;font-size:18px;background:#edf7f2;border:none;padding:13px 7px}
+.totals>div:last-child dt{color:var(--pine)}
+.sig{border-top:2px solid #85ad9f;padding-top:16px}
+.sig small{display:block;margin-top:54px;border-top:1px solid #849b95;padding-top:6px}
+.sign{margin-top:22px}
+.portable{max-width:898px;padding:24px;margin:auto}
+.portable button{display:block;margin:0 0 18px auto;background:var(--pine);border:none;color:white;padding:12px 18px;border-radius:8px}
+@media(max-width:760px){
+ .campus{width:37%;right:0;bottom:auto;top:40px}
+ h1{font-size:clamp(28px,5.1vw,38px);max-width:68%}
+ .meta{gap:8px 12px}.meta span+span:before{display:none}.state{margin-left:0}
+ .parties{padding:16px;gap:14px}.parties>div+div{padding-left:14px}
+ .portable{padding:10px}
+}
+@media(max-width:570px){
+ .page{padding:25px 17px;border-radius:10px}
+ article{font-size:15.5px}.head{padding-bottom:17px}.eyebrow{font-size:10px;letter-spacing:.06em}
+ .campus{top:auto;bottom:0;width:52%;right:-3%;opacity:.85}
+ .meta{margin-top:20px;flex-direction:column;align-items:flex-start;gap:5px;font-size:11px;max-width:54%}
+ .state{font-size:11px}.meta span:first-child{font-size:clamp(9px,3vw,11px)}
+ h1{max-width:none;font-size:clamp(25px,7.1vw,36px);margin:16px 0 8px}
+ .subtitle{max-width:none;font-size:14px}
+ h2{font-size:20px;gap:9px;margin-bottom:12px}
+ .parties,.sign{grid-template-columns:1fr}
+ .parties>div+div{border:0;border-top:1px solid var(--line);padding:14px 0 0}
+ .facts>div{grid-template-columns:1fr;gap:3px}
+ .totals>div,.totals>div:last-child{font-size:14px;grid-template-columns:1fr minmax(0,42%)}
+ table,th{font-size:13px}td,th{padding:8px 3px}
+}
+@page{size:letter;margin:.78in 1in .76in;@bottom-right{content:counter(page) " / " counter(pages);font:9pt Arial;color:#454545}}
+@media print{
+ :root,body{background:white}
+ .workspace,dialog,.portable button,.campus,.role svg,.eyebrow:before{display:none!important}
+ .portable,main,article,.page{display:block!important;margin:0!important;padding:0!important;max-width:none!important;border:none;box-shadow:none}
+ .page+.page{break-before:page}
+ article,article *{font-family:Arial,sans-serif!important;color:#111!important}
+ article{font-size:11pt;line-height:1.32}
+ .head{padding-bottom:10pt}.eyebrow{font-size:9pt;color:#096448!important}
+ h1{max-width:none;margin:9pt 0 5pt;font-size:22pt}h1 br{display:none}
+ .subtitle{max-width:none;font-size:11pt}
+ .meta{margin-top:9pt;font-size:9pt}.state{background:white;font-size:9pt;padding:0}
+ h2{font-size:15pt;margin-bottom:8pt;color:#09543e!important}
+ h3{font-size:11pt;margin:9pt 0 4pt}
+ section+section,.head+section{margin-top:15pt}
+ section p+p{margin-top:6pt}
+ .parties,.sign{grid-template-columns:1fr 1fr;gap:16pt;margin:10pt 0}
+ .parties{padding:10pt 0;background:none;border-block:1px solid #bbb}
+ .parties h3,.sig h3{margin-top:4pt}
+ .parties p,.sig p,.facts>div,.totals>div,td,.blank{font-size:11pt}
+ .facts,.totals{margin:7pt 0}
+ .facts>div,.totals>div,td,th,.totals>div:last-child{padding:4pt 2pt}
+ .totals>div:last-child{font-size:12pt}
+ .role,.caption,th{font-size:10pt}
+ .sig small{margin-top:34pt}
+ td small{display:none}.taxmark{display:inline}.taxlegend{display:block;font-size:9pt;margin-top:3pt}
+ #pricing table{line-height:1.2}#pricing td,#pricing th{padding-block:3pt}
+ #pricing .totals>div{padding-block:3pt}
+ #term,#delivery,#privacy,#fees,#exit,#law{line-height:1.2}
+ #schedule .facts>div,#deployment .facts>div,#approval .facts>div,#continuity .facts>div{
+   grid-template-columns:31% minmax(0,1fr);gap:10pt;
+   font-size:10pt;line-height:1.2;padding-block:2.5pt
+ }
+ #schedule .facts>div{padding-block:1.6pt}
+ #schedule,#deployment,#approval,#continuity{font-size:10.5pt;line-height:1.22}
+ #signatures+#schedule{margin-top:10pt}
+ #schedule h2,#approval h2,#continuity h2{margin-bottom:6pt}
+ #schedule .facts,#approval .facts,#continuity .facts{margin:5pt 0}
+ #exit,#law{font-size:10.5pt}
+ #exit+#law{margin-top:11pt}
+ #fees p+p,#exit p+p,#law p+p{margin-top:5pt}
+ #pricing{font-size:10.5pt;line-height:1.2}
+ #pricing .facts,#pricing .totals{margin:5pt 0;break-inside:avoid}
+ #pricing .facts>div,#pricing .totals>div,#pricing td{font-size:10pt;padding-block:2.5pt}
+ #pricing .totals>div:last-child{font-size:11pt}
+ #pricing h3{margin:6pt 0 3pt}
+ #pricing p+p{margin-top:4pt}
+ .head+section,#signatures{break-inside:avoid}
+ h2,h3,thead{break-after:avoid}
+ p,tr,dl>div,.parties,.sig,.sign,.totals{break-inside:avoid}
+}
+</style>
+<style data-contract media="not all" id="folio"></style>
+
+    <link rel="stylesheet" href="assets/css/edition.css">
+    <link rel="stylesheet" data-calc href="assets/css/calculator.css">
+    <link rel="stylesheet" data-contract media="not all" href="assets/css/contract.css">
+    <link rel="stylesheet" href="assets/css/builder.css">
+    <link rel="stylesheet" data-calc href="assets/css/usage.css">
+    <link rel="stylesheet" data-calc href="assets/css/hosting.css">
+    <script defer src="assets/js/contract.js"></script>
+    <script defer src="assets/js/builder.js"></script>
+  </head>
+  <body>
+<header class="deal-header">
+  <div class="deal-toolbar">
+    <div class="deal-identity"><img src="assets/images/mega-digital.svg" width="36" height="36" alt=""><div><small>MEGA DIGITAL</small><strong>Deal Builder</strong></div></div>
+    <div class="deal-route" role="group" aria-label="Этапы сделки" data-en-aria-label="Deal steps">
+      <button data-view="estimate" aria-current="step" data-en="Estimate"><span>1</span>Расчёт</button>
+      <button data-view="terms" data-en="Agreement"><span>2</span>Договор</button>
+      <button data-view="document" disabled data-en="Document"><span>3</span>Документ</button>
+    </div>
+    <div class="deal-controls">
+      <button id="restart" type="button" title="Начать новую сделку" data-en-title="Start a new deal" aria-label="Новая сделка" data-en-aria-label="New deal"><span aria-hidden="true">＋</span><span data-en="New deal">Новая сделка</span></button>
+      <div id="languageSwitch" role="group" aria-label="Язык" data-en-aria-label="Language">
+        <button type="button" lang="ru" aria-label="Русский" title="Русский" aria-pressed="true">RU</button>
+        <button type="button" lang="en" aria-label="English" title="English" aria-pressed="false">EN</button>
+      </div>
+            <div class="theme-switch" id="themeSwitch">
+              <button
+                type="button"
+                class="btn theme-trigger"
+                id="themeButton"
+                aria-label="Сменить тему — Авто (день/ночь)"
+                title="Сменить тему — Авто (день/ночь)"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="themeMenu"
+              >
+                <span data-icon="auto"></span>
+              </button>
+              <div class="theme-menu" id="themeMenu" role="menu" aria-label="Тема" hidden>
+                <button
+                  type="button"
+                  class="theme-option"
+                  role="menuitemradio"
+                  data-theme-choice="auto"
+                  aria-checked="true"
+                  tabindex="-1"
+                >
+                  <span data-icon="auto"></span>
+                  <span data-theme-label="auto">Авто (день/ночь)</span>
+                  <span data-icon="check"></span>
+                </button>
+                <button
+                  type="button"
+                  class="theme-option"
+                  role="menuitemradio"
+                  data-theme-choice="light"
+                  aria-checked="false"
+                  tabindex="-1"
+                >
+                  <span data-icon="light"></span>
+                  <span data-theme-label="light">Светлая</span>
+                  <span data-icon="check"></span>
+                </button>
+                <button
+                  type="button"
+                  class="theme-option"
+                  role="menuitemradio"
+                  data-theme-choice="dark"
+                  aria-checked="false"
+                  tabindex="-1"
+                >
+                  <span data-icon="dark"></span>
+                  <span data-theme-label="dark">Тёмная</span>
+                  <span data-icon="check"></span>
+                </button>
+              </div>
+            </div>
+    </div>
+  </div>
+</header>
+<div id="calculator-page">
+    <div class="shell">
+      <header class="pricing-header">
+        <div class="edition-heading">
+          <h1 data-en="Cost estimate">Расчёт стоимости</h1>
+
+
+        </div>
+        <div class="topnav">
+          <div class="actions">
+            <button type="button" class="btn" id="printBtn" title="Распечатать расчёт">
+              <span data-icon="print"></span>
+              <span data-i18n="print">Печать</span>
+            </button>
+          </div>
+        </div>
+      </header>
+      <div class="hero">
+        <h1 id="pageHeading">Расчёт стоимости для школьных округов Пенсильвании</h1>
+        <span class="topnote" data-i18n="topnote">Пенсильвания, США</span>
+        <p class="subtitle" data-i18n="subtitle">Стоимость лицензий для округа рассчитывается на один год договора. Перед оплатой каждого следующего года пересчитайте сумму с учётом объёма подключения, базовой ставки, индексации CPI-U и дополнительных услуг.</p>
+      </div>
+      <section class="panel filters">
+        <div>
+          <label for="district" data-i18n="districtLabel">Школьный округ</label>
+          <div class="selectwrap">
+            <select id="district" aria-label="Выбор школьного округа" aria-describedby="districtHint">
+              <option value="" data-i18n="genericOption">Без округа — индивидуальный расчёт</option>
+            </select>
+            <span class="chevron" aria-hidden="true"><span data-icon="district-arrow"></span></span>
+          </div>
+          <div class="hint" id="districtHint" hidden></div>
+        </div>
+        <div>
+          <label for="priceRange" id="priceLabel" data-i18n="priceLabel">Базовая цена за ученика в год (USD)</label>
+          <div class="price-slider">
+            <input
+              id="priceRange"
+              type="range"
+              min="0"
+              max="20"
+              step="0.1"
+              value="12"
+              aria-describedby="priceHint"
+            />
+            <output class="price-value" id="priceValue" for="priceRange" aria-hidden="true">$12</output>
+          </div>
+          <div class="range-adjustments price-adjustments">
+            <div class="range-edge">
+              <button
+                type="button"
+                class="range-step"
+                data-range="priceRange"
+                data-direction="-1"
+                data-label="priceDecrease"
+                aria-label="Уменьшить годовой тариф на $0.10"
+                title="Уменьшить годовой тариф на $0.10"
+              >
+                <span data-icon="left"></span>
+              </button>
+              <span>$0</span>
+            </div>
+            <span class="step-note" id="priceHint" data-i18n="priceHint">Оплачивает школьный округ.</span>
+            <div class="range-edge">
+              <span>$20</span>
+              <button
+                type="button"
+                class="range-step"
+                data-range="priceRange"
+                data-direction="1"
+                data-label="priceIncrease"
+                aria-label="Увеличить годовой тариф на $0.10"
+                title="Увеличить годовой тариф на $0.10"
+              >
+                <span data-icon="right"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="panel pricing-settings" id="pricingSettings" aria-labelledby="settingsTitle">
+        <div class="pricing-layout">
+          <div class="pricing-editor">
+            <h2 class="visually-hidden" id="settingsTitle" data-i18n="settingsTitle">Настройки тарифа</h2>
+            <div id="pricingTabs" role="tablist" aria-labelledby="settingsTitle">
+              <button
+                type="button"
+                id="scopeTab"
+                role="tab"
+                aria-selected="false"
+                aria-controls="scopePanel"
+                tabindex="-1"
+                data-pricing-tab="scope"
+              >
+                <span data-icon="enrollment"></span>
+                <span data-i18n="scopeTab">Подключение</span>
+              </button>
+              <button
+                type="button"
+                id="extrasTab"
+                role="tab"
+                aria-selected="true"
+                aria-controls="extrasPanel"
+                tabindex="0"
+                data-pricing-tab="extras"
+              >
+                <span data-icon="services"></span>
+                <span data-i18n="extrasTab">Дополнительные услуги</span>
+              </button>
+              <button
+                type="button"
+                id="cpiTab"
+                role="tab"
+                aria-selected="false"
+                aria-controls="cpiPanel"
+                tabindex="-1"
+                data-pricing-tab="cpi"
+              >
+                <span data-icon="inflation"></span>
+                <span data-i18n="cpiTab">Индексация CPI-U</span>
+              </button>
+            </div>
+            <div class="pricing-pane" id="scopePanel" role="tabpanel" aria-labelledby="scopeTab" hidden>
+              <div class="range-panel" id="rangePanel">
+                <div class="range-control">
+                  <div class="range-head">
+                    <label for="schools" class="range-title" data-i18n="schoolsLabel">Количество школ к подключению</label>
+                    <input class="range-number" id="schoolCount" type="number" min="1" max="300" step="1" inputmode="numeric" aria-label="Число школ" data-en-aria-label="Number of schools">
+                  </div>
+                  <input type="range" min="1" max="300" step="1" value="1" id="schools" />
+                  <div class="range-adjustments">
+                    <div class="range-edge">
+                      <button
+                        type="button"
+                        class="range-step"
+                        data-range="schools"
+                        data-direction="-1"
+                        data-label="schoolDecrease"
+                        aria-label="Уменьшить количество школ на 1"
+                        title="Уменьшить количество школ на 1"
+                      >
+                        <span data-icon="left"></span>
+                      </button>
+                      <span data-i18n="schoolMin">1 школа</span>
+                    </div>
+                    <div class="range-edge">
+                      <span data-i18n="schoolMax">300 школ</span>
+                      <button
+                        type="button"
+                        class="range-step"
+                        data-range="schools"
+                        data-direction="1"
+                        data-label="schoolIncrease"
+                        aria-label="Увеличить количество школ на 1"
+                        title="Увеличить количество школ на 1"
+                      >
+                        <span data-icon="right"></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="range-control">
+                  <div class="range-head">
+                    <label for="students" class="range-title" data-i18n="studentsLabel">Всего учеников</label>
+                    <input class="range-number" id="studentCount" type="number" min="1" max="1200000" step="1" inputmode="numeric" aria-label="Общее количество учеников" data-en-aria-label="Total students">
+                  </div>
+                  <input type="range" min="1" max="1200000" step="1" value="1000" id="students" />
+                  <div class="range-adjustments">
+                    <div class="range-edge">
+                      <button
+                        type="button"
+                        class="range-step"
+                        data-range="students"
+                        data-direction="-1"
+                        data-label="studentDecrease"
+                        aria-label="Уменьшить общее число учеников на 1"
+                        title="Уменьшить общее число учеников на 1"
+                      >
+                        <span data-icon="left"></span>
+                      </button>
+                      <span data-i18n="studentMin">1 ученик</span>
+                    </div>
+                    <div class="range-edge">
+                      <span data-i18n="studentMax">1 200 000 учеников</span>
+                      <button
+                        type="button"
+                        class="range-step"
+                        data-range="students"
+                        data-direction="1"
+                        data-label="studentIncrease"
+                        aria-label="Увеличить общее число учеников на 1"
+                        title="Увеличить общее число учеников на 1"
+                      >
+                        <span data-icon="right"></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="scope-equation">
+                <span data-i18n="scopeTotal">Лицензии за год</span>
+                <strong id="scopeTotal"></strong>
+              </div>
+              <div class="allocation">
+                <h3 data-en="Annual costs before tax">Расходы за год до налога</h3>
+                <div id="distribution" aria-hidden="true"><i></i><i></i><i></i></div>
+                <dl id="amounts">
+                  <div><dt data-en="Licenses">Лицензии</dt><dd></dd></div>
+                  <div><dt data-en="Recurring services">Регулярные услуги</dt><dd></dd></div>
+                  <div><dt data-en="One-time services">Разовые работы</dt><dd></dd></div>
+                </dl>
+              </div>
+            </div>
+            <div class="pricing-pane" id="cpiPanel" role="tabpanel" aria-labelledby="cpiTab" hidden>
+              <div class="cpi-heading">
+                <p data-i18n="cpiSubtitle">BLS · CUUR0000SA0</p>
+                <div class="cpi-refresh-controls">
+                  <span class="cpi-quota" id="cpiQuota" role="status" aria-live="polite" aria-atomic="true">
+                    <span data-i18n="cpiQuotaLabel">Осталось сегодня:</span>
+                    <strong id="cpiQuotaCount">25 / 25</strong>
+                  </span>
+                  <button class="btn" type="button" id="cpiRefresh" aria-describedby="cpiQuota">
+                    <span data-icon="refresh"></span>
+                    <span data-i18n="cpiRefresh">Обновить CPI-U</span>
+                  </button>
+                </div>
+              </div>
+              <div class="cpi-fields">
+                <div class="cpi-field">
+                  <div class="cpi-input-pair">
+                    <label for="cpiBase" data-i18n="cpiBaseLabel">Базовый CPI-U</label>
+                    <input
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      required
+                      inputmode="decimal"
+                      id="cpiBase"
+                      data-min="0.001"
+                      data-max="100000"
+                      data-places="3"
+                      value="336.040"
+                      aria-describedby="cpiGuide"
+                    />
+                    <label id="cpiSigningLabel" for="cpiBaseMonth" data-i18n="cpiBaseMonthLabel">Опорный месяц CPI-U</label>
+                    <button
+                      type="button"
+                      id="cpiBaseMonth"
+                      class="signing-month"
+                      value="2026-11"
+                      aria-labelledby="cpiSigningLabel cpiSigningValue"
+                      aria-haspopup="dialog"
+                      aria-expanded="false"
+                      aria-controls="signingPicker"
+                    >
+                      <span id="cpiSigningValue"></span>
+                      <span data-icon="calendar"></span>
+                    </button>
+                  </div>
+                  <p class="hint" data-i18n="cpiBaseHint">Только ручной ввод.</p>
+                </div>
+                <div class="cpi-field">
+                  <div class="cpi-input-pair">
+                    <label for="cpiCurrent" data-i18n="cpiCurrentLabel">Текущий CPI-U</label>
+                    <input
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      required
+                      inputmode="decimal"
+                      id="cpiCurrent"
+                      data-min="0.001"
+                      data-max="100000"
+                      data-places="3"
+                      value="336.040"
+                      aria-describedby="cpiGuide cpiFetchStatus"
+                    />
+                    <span class="date-caption" data-i18n="cpiCurrentMonthLabel">Месяц индекса</span>
+                    <time class="current-month" id="cpiCurrentMonth"></time>
+                  </div>
+                  <p class="hint" data-i18n="cpiCurrentHint">BLS или ручной ввод.</p>
+                </div>
+              </div>
+              <div class="cpi-status" id="cpiFetchStatus" role="status"></div>
+              <div class="cpi-options">
+                <label>
+                  <input type="checkbox" id="cpiApply" autocomplete="off" checked />
+                  <span data-i18n="cpiApplyLabel">Учесть индексацию в расчёте</span>
+                </label>
+                <label>
+                  <input type="checkbox" id="cpiNoDecrease" autocomplete="off" checked />
+                  <span data-i18n="cpiNoDecreaseLabel">Не снижать тариф</span>
+                </label>
+                <div class="cpi-cap-option">
+                  <label>
+                    <input type="checkbox" id="cpiUseCap" autocomplete="off" checked />
+                    <span data-i18n="cpiCapLabel">Потолок индексации</span>
+                  </label>
+                  <input
+                    type="text"
+                    autocomplete="off"
+                    spellcheck="false"
+                    required
+                    inputmode="decimal"
+                    id="cpiCap"
+                    data-min="0"
+                    data-max="100"
+                    data-places="1"
+                    value="5"
+                    aria-label="Максимальное годовое повышение в процентах" data-en-aria-label="Maximum annual increase as a percentage"
+                  />
+                  <span>%</span>
+                </div>
+              </div>
+              <div class="cpi-error" id="cpiError" role="alert" hidden></div>
+
+              <div class="cpi-result-grid" aria-live="polite" aria-atomic="true">
+                <div class="cpi-result">
+                  <span data-i18n="cpiChangeLabel">Изменение CPI-U</span>
+                  <strong id="cpiChange">0%</strong>
+                  <small id="cpiAppliedChange"></small>
+                </div>
+                <div class="cpi-result">
+                  <span data-i18n="cpiRateLabel">Тариф только с CPI-U</span>
+                  <strong id="cpiAdjustedRate">$12</strong>
+                  <small id="cpiRateComparison"></small>
+                </div>
+                <div class="cpi-result cpi-result-accent">
+                  <span data-i18n="cpiAnnualDeltaLabel">Влияние CPI-U на стоимость за год</span>
+                  <strong id="cpiAnnualDelta">$0</strong>
+                  <small id="cpiAnnualComparison"></small>
+                </div>
+              </div>
+              <p class="cpi-period-note" id="cpiPeriodNote"></p>
+
+              <details class="cpi-guide" id="cpiGuide">
+                <summary>
+                  <span class="cpi-info-icon" aria-hidden="true">i</span>
+                  <span data-i18n="cpiGuideTitle">Как CPI-U влияет на стоимость лицензии?</span>
+                  <span data-icon="guide-arrow"></span>
+                </summary>
+                <div class="cpi-guide-content">
+                  <p data-i18n="cpiGuideDefinition">CPI-U отражает изменение потребительских цен для городского населения США. В расчёте используется ряд BLS CUUR0000SA0 по всем категориям без сезонной корректировки.</p>
+                  <ol>
+                    <li data-i18n="cpiGuideStep1">При заключении договора стороны согласуют опорный месяц и значение CPI-U за этот месяц.</li>
+                    <li data-i18n="cpiGuideStep2">BLS сообщает последний опубликованный индекс и его месяц. При ручном вводе используется текущий календарный месяц.</li>
+                    <li data-i18n="cpiGuideStep3">Индексация меняет тариф за ученика. Стоимость дополнительных услуг рассчитывается отдельно.</li>
+                  </ol>
+                  <div class="cpi-guide-example" id="cpiGuideFormula"></div>
+                  <p data-i18n="cpiGuideAnnual">В первый год ставка фиксирована. При ежегодном пересмотре сравниваются одинаковые месяцы соседних лет. Условия изменения цены определяет договор.</p>
+                  <p data-i18n="cpiGuideManyYears">Годовой потолок применяется за 12 месяцев или в ручном сценарии за один месяц. Для нескольких лет важны тариф и индекс каждого пересмотра. Проценты за разные годы не суммируются. Тариф округляется до цента.</p>
+                  <div class="cpi-guide-links">
+                    <a
+                      href="https://data.bls.gov/timeseries/CUUR0000SA0"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-i18n="cpiOfficialLink"
+                    >Официальная таблица CPI-U ↗</a>
+                    <a
+                      href="https://www.bls.gov/news.release/archives/cpi_12102026.htm"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-i18n="cpiSnapshotLink"
+                    >Источник исходного значения ↗</a>
+                  </div>
+                </div>
+              </details>
+            </div>
+            <div class="pricing-pane" id="extrasPanel" role="tabpanel" aria-labelledby="extrasTab">
+              <p class="settings-note" data-i18n="extrasIntro">OpenAI и Telnyx — за школу в месяц. Хостинг — за весь округ в начале каждого года договора.</p>
+              <div class="extra-options">
+                <div class="extra-option">
+                  <label>
+                    <input type="checkbox" id="extraAi" data-addon="extraAi" checked />
+                    <span data-i18n="extraAi">OpenAI API</span>
+                  </label>
+                  <output
+                    class="service-subtotal"
+                    id="aiSubtotal"
+                    for="extraAi extraAiRate district schools"
+                  ></output>
+                  <div class="service-factors">
+                    <span class="amount-field">
+                      <span aria-hidden="true">$</span>
+                      <input
+                        id="extraAiRate"
+                        type="text"
+                        autocomplete="off"
+                        spellcheck="false"
+                        required
+                        inputmode="decimal"
+                        data-min="0"
+                        data-places="2"
+                        value="10.00"
+                      />
+                      <span class="price-period" data-i18n="priceMonthly" aria-hidden="true">/ в месяц</span>
+                    </span>
+                    <span aria-hidden="true">×</span>
+                    <span class="school-quantity" id="aiQuantity">
+                      <span data-icon="lock"></span>
+                      <output id="aiSchools" for="district schools">1</output>
+                      <span id="aiSchoolUnit"></span>
+                    </span>
+                  </div>
+                </div>
+                <div class="extra-option">
+                  <label>
+                    <input type="checkbox" id="extraStorage" data-addon="extraStorage" checked />
+                    <span data-i18n="extraStorage">Хостинг</span>
+                  </label>
+                  <button type="button" id="hostingHelp" aria-haspopup="dialog" aria-controls="hostingDialog">
+                    <span id="hostingMode"></span><span data-icon="info" aria-hidden="true"></span>
+                  </button>
+                  <span class="amount-field">
+                    <span aria-hidden="true">$</span>
+                    <input
+                      id="extraStorageRate"
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      required
+                      inputmode="decimal"
+                      data-min="0"
+                      data-places="2"
+                      value="5000"
+                    />
+                    <span class="price-period" data-i18n="priceYearly" aria-hidden="true">/ в год</span>
+                  </span>
+                </div>
+                <div class="extra-option">
+                  <label>
+                    <input type="checkbox" id="extraIntegration" data-addon="extraIntegration" />
+                    <span data-i18n="extraIntegration">Доработка функционала</span>
+                  </label>
+                  <span class="amount-field">
+                    <span aria-hidden="true">$</span>
+                    <input
+                      id="extraIntegrationRate"
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      required
+                      inputmode="decimal"
+                      data-min="0"
+                      data-places="2"
+                      value="0"
+                      disabled
+                    />
+                    <span class="price-period" data-i18n="priceOnce" aria-hidden="true">/ разово</span>
+                  </span>
+                </div>
+                <div class="extra-option">
+                  <label>
+                    <input type="checkbox" id="extraSupport" data-addon="extraSupport" checked />
+                    <span data-i18n="extraSupport">Расходы на Telnyx</span>
+                  </label>
+                  <output
+                    class="service-subtotal"
+                    id="telnyxSubtotal"
+                    for="extraSupport extraSupportRate district schools"
+                  ></output>
+                  <div class="service-factors">
+                    <span class="amount-field">
+                      <span aria-hidden="true">$</span>
+                      <input
+                        id="extraSupportRate"
+                        type="text"
+                        autocomplete="off"
+                        spellcheck="false"
+                        required
+                        inputmode="decimal"
+                        data-min="0"
+                        data-places="2"
+                        value="59.32"
+                      />
+                      <span class="price-period" data-i18n="priceMonthly" aria-hidden="true">/ в месяц</span>
+                    </span>
+                    <span aria-hidden="true">×</span>
+                    <span class="school-quantity" id="telnyxQuantity">
+                      <span data-icon="lock"></span>
+                      <output id="telnyxSchools" for="district schools">1</output>
+                      <span id="telnyxSchoolUnit"></span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div class="scope-equation extras-equation" role="status" aria-atomic="true">
+                <span id="extrasCount"></span>
+                <span id="extrasEffect"></span>
+              </div>
+              <button type="button" id="openUsage" aria-haspopup="dialog" aria-controls="usage">
+                <span data-icon="adjustment"></span><span data-en="Usage and rates">Нагрузка и ставки</span>
+                <span id="usageBadge"></span><span data-icon="right"></span>
+              </button>
+            </div>
+            <div class="cpi-error" role="status" id="inputNotice" hidden></div>
+            <div class="cpi-error" role="alert" id="pricingError" hidden></div>
+          </div>
+          <div class="pricing-summary" aria-labelledby="breakdownTitle">
+            <h3 id="breakdownTitle" data-i18n="breakdownTitle">Расчёт на один год договора</h3>
+            <dl class="price-lines">
+              <div>
+                <dt data-i18n="baseLine">Базовая ставка</dt>
+                <dd id="baseAmount"></dd>
+              </div>
+              <div>
+                <dt data-i18n="cpiLine">Индексация CPI-U</dt>
+                <dd id="cpiAmount"></dd>
+              </div>
+            </dl>
+            <div class="rate-total" aria-live="polite" aria-atomic="true">
+              <span data-i18n="finalRateLabel">Тариф за ученика в год</span>
+              <strong id="finalRate"></strong>
+            </div>
+            <dl class="price-lines annual-extras" aria-live="polite" aria-atomic="true">
+              <div>
+                <dt data-i18n="extrasLine">Дополнительные услуги за год</dt>
+                <dd id="extrasAmount"></dd>
+              </div>
+            </dl>
+            <div class="sales-tax" id="annualTax">
+              <div class="tax-controls">
+                <label><span data-i18n="taxLabel">Налог с продаж в Пенсильвании</span>
+                  <span class="selectwrap"><select id="taxMode" autocomplete="off">
+                    <option value="pending" data-i18n="taxPending">До налога · уточняется</option>
+                    <option value="6" data-i18n="taxPA">6% · только налог штата</option>
+                    <option value="7" data-i18n="taxAllegheny">7% · округ Аллегейни</option>
+                    <option value="8" data-i18n="taxPhiladelphia">8% · Филадельфия</option>
+                    <option value="exempt" data-i18n="taxExempt">Льгота подтверждена</option>
+                    <option value="direct" data-i18n="taxDirect">Direct Pay · разрешение проверено</option>
+                  </select><span class="chevron" aria-hidden="true"><span data-icon="district-arrow"></span></span></span>
+                </label>
+                <details hidden>
+                  <summary data-i18n="taxItems">Облагаемые позиции</summary>
+                  <div class="tax-items"></div>
+                </details>
+              </div>
+              <div class="tax-note"></div>
+              <dl class="price-lines tax-lines" aria-live="polite"></dl>
+            </div>
+            <div class="print-details" id="printDetails"></div>
+            <button
+              class="btn"
+              type="button"
+              id="saveCalculation"
+              aria-haspopup="dialog"
+              aria-controls="invoiceDialog"
+            >
+              <span data-icon="invoice"></span>
+              <span data-en="Invoice and agreement →">К счёту и договору →</span>
+            </button>
+            <button type="button" id="newEstimate" data-i18n="newEstimate" hidden>Новый расчёт</button>
+            <div id="cpiSaveStatus" class="hint" role="status"></div>
+          </div>
+        </div>
+        <div class="deployment-estimate">
+          <div><strong data-en="Deployment">Развёртывание</strong><span id="deploymentSummary"></span></div>
+          <div class="deployment-plan" id="estimateDeployment" aria-live="polite"></div>
+        </div>
+        <div class="metrics" id="metrics"></div>
+      </section>
+
+      <section class="panel section">
+        <div class="sectionheader">
+          <div>
+            <h2 class="sectitle" id="tableTitle">Стоимость лицензий за один год договора</h2>
+            <p class="secsub" id="tableSubtitle"></p>
+          </div>
+          <div class="sectioncontrols">
+            <div class="tabs" id="tabs" hidden>
+              <button type="button" class="tab active" data-tab="school" data-i18n="tabSchool">По школам</button>
+              <button type="button" class="tab" data-tab="group" data-i18n="tabGroup">По диапазонам</button>
+            </div>
+            <span id="sourcePill" class="pill" data-i18n="plan">Условия лицензирования</span>
+          </div>
+        </div>
+        <div class="datawrap" tabindex="0" role="region" aria-labelledby="tableTitle">
+          <table class="datatable" id="resultTable">
+            <thead id="tHead"></thead>
+            <tbody id="tBody"></tbody>
+          </table>
+        </div>
+        <div class="details">
+          <span data-icon="info"></span>
+          <span id="explanation"></span>
+        </div>
+      </section>
+      <section class="panel sources">
+        <h3 data-i18n="sourcesTitle">Принципы расчёта и исходные данные</h3>
+        <p id="sourceDescription"></p>
+        <div id="sourceLinks"></div>
+        <div class="boxnote" id="pricingNote"><p><b>Стоимость за год до налога</b> = лицензии + ежемесячные услуги за 12 месяцев + годовой хостинг + разовые работы. Доработка оплачивается полностью только в первом платеже.</p></div>
+      </section>
+      <div class="footer" data-i18n="footer">Mega Digital Space · Расчёт стоимости · 14 школьных округов Пенсильвании</div>
+    </div>
+    <dialog id="signingPicker" aria-labelledby="cpiSigningLabel">
+      <div class="signing-controls">
+        <button type="button" id="signingPrevious" aria-label="Предыдущий месяц" data-en-aria-label="Previous month">
+          <span data-icon="left"></span>
+        </button>
+        <div class="selectwrap">
+          <select id="signingMonth" aria-label="Месяц" data-en-aria-label="Month"></select>
+          <span class="chevron"><span data-icon="unit-arrow"></span></span>
+        </div>
+        <div class="selectwrap">
+          <select id="signingYear" aria-label="Год" data-en-aria-label="Year"></select>
+          <span class="chevron"><span data-icon="unit-arrow"></span></span>
+        </div>
+        <button type="button" id="signingNext" aria-label="Следующий месяц" data-en-aria-label="Next month">
+          <span data-icon="right"></span>
+        </button>
+      </div>
+    </dialog>
+    <dialog id="hostingDialog" aria-labelledby="hostingTitle" closedby="any">
+      <header>
+        <h2 id="hostingTitle" data-en="Hosting estimate">Расчёт хостинга</h2>
+        <button type="button" id="hostingClose" aria-label="Закрыть" data-en-aria-label="Close"><span data-icon="close"></span></button>
+        <p id="hostingScope"></p>
+      </header>
+      <div class="hosting-body">
+        <div id="hostingAdjust">
+          <label for="hostingCapacity" data-en="Max. schools per server">Максимум школ на сервере</label>
+          <output id="hostingLimit" for="hostingCapacity"></output>
+          <div class="hosting-slider">
+            <button type="button" id="hostingLess" aria-label="На одну школу меньше" data-en-aria-label="One fewer school"><span data-icon="left"></span></button>
+            <input id="hostingCapacity" type="range" min="1" max="1" value="1" step="1" />
+            <button type="button" id="hostingMore" aria-label="На одну школу больше" data-en-aria-label="One more school"><span data-icon="right"></span></button>
+          </div>
+        </div>
+        <div class="hosting-columns" aria-hidden="true"><span data-en="Schools per server">Размещение школ</span><span data-en="School servers">Серверы школ</span><span data-en="Annual cost">Оценка за год</span></div>
+        <div id="hostingPlans" role="radiogroup" aria-label="Размещение школьных сайтов" data-en-aria-label="School website hosting"></div>
+        <p id="hostingDistrict"></p>
+        <p id="hostingLoadNote"></p>
+        <p data-en="for a 24-month renewal, annualized."><a href="https://www.hostinger.com/vps-hosting" target="_blank" rel="noopener" data-en="Hostinger rates">Тарифы Hostinger</a> при продлении на 24 месяца, в пересчёте на год.</p>
+      </div>
+      <footer>
+        <div data-en="Annual hosting">Хостинг за год <output id="hostingQuote"></output><small id="hostingRounding"></small></div>
+        <button type="button" id="hostingApply" data-en="Apply">Применить</button>
+      </footer>
+    </dialog>
+    <dialog id="usage" aria-labelledby="usageTitle" closedby="any">
+      <header class="usage-head">
+        <h2 id="usageTitle" data-en="Usage and rates">Нагрузка и ставки</h2>
+        <button type="button" id="usageClose" aria-label="Закрыть" data-en-aria-label="Close"><span data-icon="close"></span></button>
+        <p id="usageScope">
+          <span id="usageDistrict"></span>
+          <span id="usageCounts"></span>
+          <span id="usageRate"></span>
+        </p>
+        <div class="staff-scope">
+          <label for="staffCount" data-en="Total staff">Сотрудников всего</label>
+          <input id="staffCount" type="number" min="0" max="1000000" required data-auto aria-describedby="staffAverage staffSource">
+          <span id="staffAverage"></span>
+          <a id="staffSource" href="https://www.pa.gov/agencies/education/data-and-reporting/school-staff/professional-and-support-personnel" target="_blank" rel="noopener" title="Департамент образования Пенсильвании. Основной и вспомогательный персонал" data-en-title="Pennsylvania Department of Education. Professional and support personnel"></a>
+          <button type="button" class="restore-auto" id="staffAuto" hidden data-en="Auto">Авто</button>
+        </div>
+      </header>
+      <div id="usageTabs" role="tablist" aria-label="Нагрузка и ставки" data-en-aria-label="Usage and rates">
+        <button type="button" role="tab" id="audienceTab" aria-controls="usageAudience" aria-selected="true" data-en="Broadcasts">Рассылки</button>
+        <button type="button" role="tab" id="aiTab" aria-controls="usageAi" aria-selected="false" tabindex="-1">OpenAI</button>
+        <button type="button" role="tab" id="compareTab" aria-controls="usageCompare" aria-selected="false" tabindex="-1" data-en="Cost">Стоимость</button>
+      </div>
+      <div class="usage-body">
+        <section role="tabpanel" id="usageAudience" aria-labelledby="audienceTab">
+          <div id="mailOverview">
+            <h3 data-en="Monthly plan">План на месяц <output id="phonePlan"></output></h3>
+            <div class="mail-line mail-columns" aria-hidden="true"><span data-en="Broadcast type">Тип рассылки</span><span data-en="Runs">Запусков</span><span data-en="Sends">Отправок</span></div>
+            <div id="channelList"></div>
+            <p data-en="One broadcast to 25 people counts as 1 run and 25 sends.">Одна рассылка на 25 человек — 1 запуск и 25 отправок.</p>
+            <button type="button" id="phoneAuto" hidden data-en="Use the estimated Telnyx rate">Применить расчётную ставку Telnyx</button>
+          </div>
+          <div id="mailEditor" hidden>
+            <button type="button" id="allChannels" data-en="All types"><span data-icon="left"></span>Все типы</button>
+            <h3><span id="channelName"></span><output id="channelAmount"></output></h3>
+            <div id="audienceRows"></div>
+            <p id="reachNote"></p>
+            <label id="audioDelivery" hidden data-en="Audio delivery">Как оценивать доставку записи
+              <span class="selectwrap">
+                <select id="audioPlan">
+                  <option value="mms" data-en="Audio file in an MMS">Аудиофайл в MMS</option>
+                  <option value="link" data-en="Link in a single SMS">Ссылка в одном SMS</option>
+                </select>
+                <span class="chevron" aria-hidden="true"><span data-icon="district-arrow"></span></span>
+              </span>
+            </label>
+            <p id="channelNote"></p>
+          </div>
+        </section>
+        <section role="tabpanel" id="usageAi" aria-labelledby="aiTab" hidden>
+          <h3>OpenAI <output id="aiPlan"></output></h3>
+          <div id="aiTotals" class="usage-summary"></div>
+          <div id="aiBreakdown" class="usage-summary"></div>
+          <button type="button" id="aiAuto" hidden data-en="Use the estimated OpenAI rate">Применить расчётную ставку OpenAI</button>
+          <details>
+            <summary data-en="Chat questions · GPT-6 Luna">Вопросы в чате · GPT-6 Luna</summary>
+            <label data-en="Estimate based on">Способ расчёта
+              <span class="selectwrap">
+                <select id="aiMode">
+                  <option value="calendar" data-en="School calendar">По школьному календарю</option>
+                  <option value="monthly" data-en="Monthly request count">По числу запросов в месяц</option>
+                </select>
+                <span class="chevron" aria-hidden="true"><span data-icon="district-arrow"></span></span>
+              </span>
+            </label>
+            <label id="aiMonthly" class="usage-inline" hidden data-en="Requests per month">Запросов в месяц<input id="aiRequests" type="number" min="0" max="1000000" value="2184" required disabled></label>
+            <div id="aiCalendar">
+              <label class="usage-inline" data-en="Workdays per year">Рабочих дней в году<input id="aiDays" type="number" min="0" max="365" value="188" required></label>
+              <p data-en="Example —">Пример — <a href="https://www.philasd.org/calendar/" target="_blank" rel="noopener" data-en="Philadelphia, 2026–2027">Филадельфия, 2026–2027</a>. <span id="aiDaysOff"></span></p>
+              <h4 data-en="School admin panel">Админ-панель школы <span id="aiStaffTotal"></span></h4>
+              <div class="usage-grid">
+                <label data-en="Average daily active staff">Активных сотрудников в среднем за день<input id="aiStaff" type="number" min="0" max="1000000" step="0.01" data-auto required></label>
+                <label data-en="Questions per staff member">Вопросов на сотрудника<input id="aiQuestions" type="number" min="0" max="1000" value="5" required></label>
+              </div>
+              <p id="aiStaffBasis"></p>
+              <label class="usage-inline" data-en="Questions with screenshots, %">Вопросы со скриншотом, %<input id="aiScreens" type="number" min="0" max="100" value="10" required></label>
+              <h4 data-en="School website">Сайт школы <span id="aiSiteTotal"></span></h4>
+              <div class="usage-grid">
+                <label data-en="Questions per workday">Вопросов в рабочий день<input id="aiSiteWork" type="number" min="0" max="1000000" step="0.01" data-auto required></label>
+                <label data-en="Questions per non-workday">Вопросов в нерабочий день<input id="aiSiteOff" type="number" min="0" max="1000000" step="0.01" data-auto required></label>
+              </div>
+              <p id="aiSiteBasis"></p>
+              <button type="button" class="restore-auto" id="aiLoadAuto" hidden data-en="Use staff and enrollment figures">Рассчитать по численности</button>
+            </div>
+            <p data-en="Only requests sent to the model count. Locally cached replies and conversations with staff are free of API charges.">Считаем только запросы к модели. Ответы из локального кэша и переписка с сотрудником в расчёт не входят.</p>
+          </details>
+          <details id="aiImagePlan">
+            <summary data-en="Image translation · GPT Image">Перевод изображений · GPT Image</summary>
+            <div class="usage-grid">
+              <label data-en="Images per school per month">Изображений на школу в месяц
+                <input id="aiImages" type="number" min="0" step="0.01" value="10" inputmode="decimal" required aria-describedby="aiImageNote">
+              </label>
+              <label data-en="Per image in all 9 languages, USD">За изображение на 9 языках, USD
+                <input id="aiImagePrice" type="number" min="0" step="0.01" value="0.70" inputmode="decimal" required aria-describedby="aiImageNote">
+              </label>
+            </div>
+            <p id="aiImageNote" data-en="Each school sets its own volume. This estimate uses a monthly average. In Files and Documents, only the first translation request for an image counts. Viewing a saved translation adds no cost.">Это среднее для расчёта. Каждая школа выбирает объём сама. В «Файлах и документах» учитываем первый запрос на перевод изображения. Повторные просмотры сохранённой версии не увеличивают расходы.</p>
+            <div class="usage-summary" id="aiImageBreakdown"></div>
+            <p data-en="Costs before reserve. The test price covers all 9 languages.">Расходы до резерва. Цена за все 9 языков взята из теста.</p>
+          </details>
+          <details id="aiLimits">
+            <summary data-en="How the rate is calculated">Как считается ставка</summary>
+            <h4 data-en="Daily chat token limits per school">Суточные лимиты токенов чата на школу</h4>
+            <div class="usage-grid" id="aiLimitFields">
+              <div>
+                <label data-en="Per staff member in the admin panel">На сотрудника в админ-панели
+                  <input id="aiStaffLimit" type="number" inputmode="numeric" min="0" step="1" value="350000" required aria-describedby="aiStaffLimitNote">
+                </label>
+                <label data-en="All staff">На всех сотрудников
+                  <input id="aiStaffTotalLimit" type="number" inputmode="numeric" min="0" step="1" value="5000000" required aria-describedby="aiStaffLimitNote">
+                </label>
+              </div>
+              <div>
+                <label data-en="Per website visitor">На посетителя сайта
+                  <input id="aiVisitorLimit" type="number" inputmode="numeric" min="0" step="1" value="150000" required aria-describedby="aiVisitorLimitNote">
+                </label>
+                <label data-en="All website visitors">На всех посетителей сайта
+                  <input id="aiVisitorTotalLimit" type="number" inputmode="numeric" min="0" step="1" value="5000000" required aria-describedby="aiVisitorLimitNote">
+                </label>
+              </div>
+            </div>
+            <div class="usage-summary" id="aiLimitRows" aria-live="polite"></div>
+            <p data-en="Set a limit to 0 to remove it. The rate is based on expected usage.">0 — без ограничения по этому полю. Ставка зависит от ожидаемой нагрузки.</p>
+            <p id="aiMethod"></p>
+          </details>
+        </section>
+        <section role="tabpanel" id="usageCompare" aria-labelledby="compareTab" hidden>
+          <label class="usage-inline" data-en="Reserve for OpenAI and Telnyx, %">Резерв на OpenAI и Telnyx, %<input id="bufferPct" type="number" min="0" max="100" value="20" required></label>
+          <div id="monthlyBudget" class="usage-summary"></div>
+          <details id="phoneDetails">
+            <summary data-en="Telnyx costs and rates">Расходы и тарифы Telnyx</summary>
+            <div id="trafficTotals" class="usage-summary"></div>
+            <p id="telBreakdown"></p>
+            <div class="usage-grid">
+              <label data-en="Segments per text SMS">Частей в текстовом SMS<input id="parts" type="number" min="1" max="10" value="1" required></label>
+              <label data-en="Characters per text-to-speech call">Символов для озвучки звонка<input id="ttsChars" type="number" min="1" max="10000" value="200" required></label>
+              <label data-en="Minutes per recorded call">Минут на звонок с записью<input id="recordMinutes" type="number" min="0.1" step="0.1" max="60" value="1" required></label>
+              <label data-en="Minutes per text-to-speech call">Минут на звонок с озвучкой<input id="callMinutes" type="number" min="0.1" step="0.1" max="60" value="1" required></label>
+              <label data-en="Carrier fee per SMS segment, $">Сбор оператора за часть SMS, $<input id="carrierFee" type="number" min="0" step="0.0001" max="1" value="0.005" required></label>
+              <label data-en="Carrier fee per MMS, $">Сбор оператора за MMS, $<input id="mmsFee" type="number" min="0" step="0.0001" max="1" value="0.01" required></label>
+              <label data-en="Other monthly costs, $">Другие расходы за месяц, $<input id="otherTel" type="number" min="0" step="0.01" max="1000000" value="0" required></label>
+              <label data-en="10DLC numbers and campaigns">Номера и кампании 10DLC<span class="selectwrap">
+                <select id="senderPlan">
+                  <option value="district" data-en="One number for the district">Один номер округа</option>
+                  <option value="pool" data-en="One number per school, shared campaign">Номер на школу, общая кампания</option>
+                  <option value="independent" data-en="Separate campaign per school">Отдельная кампания на школу</option>
+                </select>
+                <span class="chevron" aria-hidden="true"><span data-icon="district-arrow"></span></span>
+              </span></label>
+            </div>
+            <p id="poolNote" hidden data-en="A shared campaign with 50 or more numbers requires an approved number pool.">Для 50 и более номеров в общей кампании нужен согласованный пул номеров.</p>
+          </details>
+          <details id="usageLimits">
+            <summary data-en="District alert capacity">Скорость оповещения округа</summary>
+            <label class="usage-inline" data-en="Broadcast window, minutes">Время на запуск рассылки, мин<input id="windowMinutes" type="number" min="1" max="1440" value="60" required></label>
+            <div id="capacity" class="usage-summary"></div>
+            <p><span data-en="Estimate for one run without retries. Telnyx confirms the">Оценка для одного запуска без повторов. Лимиты</span> <a href="https://support.telnyx.com/en/articles/1130717-limits-on-concurrent-outbound-calls" target="_blank" rel="noopener" data-en="call">звонков</a> <span data-en="and">и</span> <a href="https://support.telnyx.com/en/articles/6325747-10dlc-trust-scores-use-cases" target="_blank" rel="noopener">SMS</a> <span data-en="limits.">подтверждает Telnyx.</span></p>
+          </details>
+          <details id="planDetails">
+            <summary data-en="Annual plan comparison">Сравнение тарифов за год</summary>
+            <label class="growth-option" data-en="Include Telnyx Growth with a $2,000 monthly minimum"><input type="checkbox" id="growth"> Учесть Telnyx Growth с минимумом $2 000 в месяц</label>
+            <p id="usageEmpty" hidden></p>
+            <div class="plan-comparison">
+              <div id="planComparison" class="usage-summary"></div>
+              <p data-en="Add-ons before tax. The Growth minimum covers discounted numbers, SMS, MMS and calls. Carrier fees, text-to-speech and 10DLC are separate.">Допуслуги до налога. В модели Growth минимум покрывает номера, SMS, MMS и звонки после скидки. Сборы операторов, озвучка и 10DLC учитываются отдельно.</p>
+            </div>
+          </details>
+          <details class="usage-sources">
+            <summary data-en="Rates and assumptions">Тарифы и допущения</summary>
+            <p data-en="Broadcasts target staff by default. For parents, the estimate assumes one contact per student. Frequency is monthly. Each send to the same person counts separately.">По умолчанию рассылки адресованы сотрудникам. Для родителей закладываем один контакт на ученика. Частота задаётся за месяц. Каждая отправка одному и тому же человеку учитывается отдельно.</p>
+            <p data-en="· $0.10 per million input text tokens and $0.50 per million output text tokens. Paid tools are excluded."><a href="https://developers.openai.com/api/docs/models/gpt-6-luna" target="_blank" rel="noopener">OpenAI API</a> · за 1 млн текстовых токенов — $0.10 на входе и $0.50 на выходе. Без платных инструментов.</p>
+            <p data-en="· $0.004 per SMS segment and $0.015 per MMS segment, plus carrier fees. Each MMS counts as one segment. Long messages and Unicode may increase the SMS segment count. Audio SMS pricing depends on delivery."><a href="https://telnyx.com/pricing/messaging" target="_blank" rel="noopener" data-en="US SMS and MMS">SMS и MMS в США</a> · $0.004 за часть SMS и $0.015 за часть MMS плюс сбор оператора. В модели на одно MMS приходится одна часть. Длинный текст и Unicode могут увеличить число частей SMS. Стоимость аудио SMS зависит от способа доставки.</p>
+            <p><a href="https://telnyx.com/pricing/voice-api" target="_blank" rel="noopener">Voice API</a> · $0.002 + <a href="https://telnyx.com/pricing/elastic-sip" target="_blank" rel="noopener" data-en="SIP from $0.005">SIP от $0.005</a> <span data-en="per minute.">за минуту.</span> <a href="https://telnyx.com/pricing/text-to-speech" target="_blank" rel="noopener">Polly Standard</a> <span data-en="· $0.000006 per character. Recorded calls use zero characters.">· $0.000006 за символ. Для готовой записи — 0 символов.</span></p>
+            <p><a href="https://telnyx.com/pricing/numbers" target="_blank" rel="noopener" data-en="US numbers">Номера США</a> <span data-en="· $1 each for the first 50, $0.79 for the next 200 and $0.50 thereafter up to 1,000. SMS/MMS costs $0.10 per number.">· первые 50 по $1, следующие 200 по $0.79, далее до 1 000 по $0.50. SMS/MMS — $0.10 на номер.</span> <a href="https://support.telnyx.com/en/articles/6325747-10dlc-trust-scores-use-cases" target="_blank" rel="noopener">K-12 Education</a> <span data-en="· $10 per campaign per month.">· $10 за кампанию в месяц.</span></p>
+            <p><span data-en="The base estimate excludes inbound charges and one-time registration fees.">Входящие и разовые сборы за регистрацию в базовую оценку не входят.</span> <a href="https://telnyx.com/pricing/messaging" target="_blank" rel="noopener">Growth</a> <span data-en="· 15% off with a $2,000 monthly minimum. Enterprise pricing is negotiated for monthly spending of $5,000 or more. No negotiated discounts are applied.">· скидка 15% при минимуме $2 000 в месяц. Enterprise — индивидуальная цена от $5 000 расходов в месяц. Договорные скидки не применены.</span></p>
+          </details>
+        </section>
+      </div>
+      <footer class="usage-footer">
+        <div class="usage-totals" aria-live="polite" aria-atomic="true" data-en="Annual add-ons">
+          Допуслуги за год<output id="usageTotal"></output>
+        </div>
+        <button id="resetUsage" type="button" title="Исходная нагрузка" data-en-title="Reset usage and rates" data-en="Reset"><span data-icon="refresh"></span>Сбросить</button>
+        <button type="button" id="usageDone" data-en="Done">Готово</button>
+      </footer>
+    </dialog>
+    <dialog id="invoiceDialog" aria-labelledby="invoiceTitle">
+      <form id="invoiceForm" novalidate>
+        <div class="invoice-top">
+          <h2 id="invoiceTitle" data-i18n="cpiSave">Проверить расчёт</h2>
+          <button type="button" id="invoiceClose" class="btn"><span data-icon="close"></span></button>
+        </div>
+        <p id="invoiceIntro" aria-live="polite" hidden></p>
+        <div id="invoicePanel">
+          <div class="invoice-main">
+            <div class="invoice-fields">
+              <label class="inv-wide">
+                <span data-i18n="invClient">Школьный округ</span>
+                <input type="text" id="invoiceClient" maxlength="150" required autocomplete="off" />
+              </label>
+              <label class="inv-half">
+                <span data-i18n="invNumber">Номер инвойса</span>
+                <input type="text" id="invoiceNumber" readonly autocomplete="off" />
+              </label>
+              <label class="inv-half">
+                <span data-i18n="invReference">Номер договора или заказа</span>
+                <input type="text" id="invoiceRef" maxlength="60" autocomplete="off" />
+              </label>
+              <div class="inv-wide" id="referenceWarning" data-i18n="invSameMinute" role="status" hidden>В эту минуту уже создан расчёт. Номера договоров могут совпасть.</div>
+            </div>
+            <fieldset class="invoice-contract">
+              <legend data-i18n="invContract">Договор и расчётный период</legend>
+              <div class="invoice-fields">
+                <label class="inv-half">
+                  <span data-i18n="invSignedLabel">Дата заключения договора</span>
+                  <span class="contract-start-field">
+                    <input
+                      type="date"
+                      id="invoiceSigned"
+                      min="0001-01-01"
+                      max="9999-12-31"
+                      required
+                      autocomplete="off"
+                    />
+                    <span id="contractSignedDisplay" class="billing-display" aria-hidden="true"></span>
+                  </span>
+                </label>
+                <div class="inv-half service-date">
+                  <label>
+                    <span data-i18n="invStart">Дата начала оказания услуг</span>
+                    <span class="contract-start-field">
+                      <input
+                        type="date"
+                        id="invoiceStart"
+                        min="0001-01-01"
+                        max="9999-12-31"
+                        required
+                        autocomplete="off"
+                      />
+                      <span id="contractStartDisplay" class="billing-display" aria-hidden="true"></span>
+                    </span>
+                  </label>
+                  <button type="button" id="autoServiceStart" data-i18n="invServiceAuto"
+                    title="Вернуть расчётную дату начала оказания услуг" data-en-title="Restore the suggested service start date"
+                    aria-controls="invoiceStart" hidden>Авто</button>
+                </div>
+                <div class="inv-half term-choice">
+                  <label>
+                    <span data-i18n="invTerm">Срок договора</span>
+                    <span class="selectwrap"><select id="invoiceTerm" required autocomplete="off"></select><span class="chevron" aria-hidden="true"><span data-icon="district-arrow"></span></span></span>
+                  </label>
+                  <label id="customTermField" hidden>
+                    <span data-i18n="invYears">Лет</span>
+                    <input
+                      type="text"
+                      inputmode="numeric"
+                      id="invoiceCustomTerm"
+                      pattern="[1-9][0-9]{0,3}"
+                      maxlength="4"
+                      disabled
+                      hidden
+                      autocomplete="off"
+                    />
+                  </label>
+                </div>
+                <div class="inv-half" id="autoPeriod" hidden>
+                  <label for="autoFrequency" data-i18n="invAutoFrequency">Частота списаний</label>
+                  <div class="selectwrap">
+                    <select id="autoFrequency" autocomplete="off" disabled>
+                      <option value="1" data-i18n="invMonthlyCycle">Ежемесячно</option>
+                      <option value="3" data-i18n="invQuarterCycle">Ежеквартально</option>
+                      <option value="6" data-i18n="invHalfCycle">Раз в полгода</option>
+                      <option value="12" data-i18n="invYearCycle" selected>Ежегодно</option>
+                    </select><span class="chevron" aria-hidden="true"><span data-icon="district-arrow"></span></span>
+                  </div>
+                </div>
+                <div class="inv-wide billing-picker">
+                  <div id="manualPeriod">
+                    <div id="billingQuestion" data-i18n="invPeriodQuestion">Расчётный период</div>
+                    <div class="billing-options" role="group" aria-labelledby="billingQuestion">
+                      <button type="button" data-period="1" data-i18n="invMonth">1 месяц</button>
+                      <button type="button" data-period="3" data-i18n="invQuarter">3 месяца</button>
+                      <button type="button" data-period="6" data-i18n="invHalf">6 месяцев</button>
+                      <button type="button" data-period="12" data-i18n="invYear">1 год</button>
+                      <button type="button" data-period="custom" data-i18n="invCustom">Свой период</button>
+                    </div>
+                  </div>
+                  <div class="billing-range" id="billingRange">
+                    <label for="billingDates" data-i18n="invRangeLabel">Даты расчётного периода</label>
+                    <button type="button" id="billingPrev"><span data-icon="left"></span></button>
+                    <div class="selectwrap">
+                      <select id="billingDates" autocomplete="off"></select><span class="chevron" aria-hidden="true"><span data-icon="district-arrow"></span></span>
+                    </div>
+                    <button type="button" id="billingNext"><span data-icon="right"></span></button>
+                  </div>
+                  <div class="billing-custom" id="billingCustom" hidden>
+                    <label>
+                      <span data-i18n="invFrom">Начало периода</span>
+                      <span class="contract-start-field">
+                        <input type="date" id="billingFrom" required autocomplete="off" />
+                        <span class="billing-display" aria-hidden="true"></span>
+                      </span>
+                    </label>
+                    <label>
+                      <span data-i18n="invThrough">Конец периода (включительно)</span>
+                      <span class="contract-start-field">
+                        <input type="date" id="billingThrough" required autocomplete="off" />
+                        <span class="billing-display" aria-hidden="true"></span>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+          <div class="invoice-side">
+            <fieldset id="paymentFields">
+              <legend><span data-i18n="invMethod">Способ оплаты</span></legend>
+              <div class="payment-choice">
+                <label><input type="radio" name="paymentMethod" id="invoiceManual" value="manual" checked autocomplete="off" /><span data-i18n="invManualPay">По счёту</span></label>
+                <label><input type="radio" name="paymentMethod" id="invoiceAuto" value="auto" autocomplete="off" /><span data-i18n="invAuto">Автоплатёж</span></label>
+              </div>
+              <div class="invoice-fields">
+                <label class="inv-wide">
+                  <span data-i18n="invDue">Срок оплаты</span>
+                  <span class="contract-start-field">
+                    <input type="date" id="invoiceDue" max="9999-12-31" required autocomplete="off" />
+                    <span class="billing-display" id="invoiceDueDisplay" aria-hidden="true"></span>
+                  </span>
+                </label>
+                <label class="inv-wide" hidden>
+                  <span data-i18n="invDebit">Дата списания</span>
+                  <span class="contract-start-field">
+                    <input type="date" id="invoiceDebit" max="9999-12-31" required disabled autocomplete="off" />
+                    <span class="billing-display" id="invoiceDebitDisplay" aria-hidden="true"></span>
+                  </span>
+                </label>
+                <label class="inv-wide">
+                  <span data-i18n="invRemit">Платёжные реквизиты (необязательно)</span>
+                  <textarea id="invoiceRemit" rows="2" maxlength="1000" autocomplete="off" spellcheck="false"></textarea>
+                </label>
+                <div class="inv-wide" id="debitConfirmation" hidden>
+                  <div id="invoiceCycle"></div>
+                  <label><input type="checkbox" id="invoiceAuthorized" autocomplete="off" /><span data-i18n="invAuthorize">Я проверил, что разрешение округа на регулярные списания охватывает эту сумму и дату.</span></label>
+                </div>
+              </div>
+            </fieldset>
+            <div class="sales-tax" id="invoiceTax"></div>
+          </div>
+        </div>
+        <div class="invoice-summary" aria-live="polite">
+          <div>
+            <strong id="invoiceTotalLabel"></strong>
+            <div id="invoicePeriod"></div>
+            <div id="invoiceCalc"></div>
+          </div>
+          <strong id="invoiceAmount"></strong>
+        </div>
+        <div id="invoiceWarning" class="cpi-error" role="alert" hidden>
+          <span id="invoiceMessage"></span>
+          <button type="button" id="invoiceExclude" hidden data-i18n="invExclude">Отключить индексацию в калькуляторе</button>
+        </div>
+        <div id="agreementHint" role="status" hidden></div>
+        <div class="invoice-footer">
+          <div class="invoice-links">
+            <span id="invoiceIssued"></span>
+          </div>
+          <div class="invoice-actions">
+            <button class="btn" type="submit" id="invoicePreview" aria-haspopup="dialog" aria-controls="invoiceViewer">
+              <span data-icon="preview"></span><span data-i18n="invPreview">Просмотр</span>
+            </button>
+            <button class="btn invoice-print" type="submit" id="invoicePrint">
+              <span data-icon="print"></span><span data-i18n="invPrintNow">Печать</span>
+            </button>
+            <button type="button" class="btn" id="toContract" data-i18n="invToContract" aria-describedby="agreementHint" disabled>К договору →</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="invoiceViewer" aria-labelledby="viewerTitle">
+      <div class="viewer-bar">
+        <button class="btn" id="viewerBack" type="button"><span data-icon="left"></span><span data-i18n="invEdit">Назад</span></button>
+        <strong id="viewerTitle"></strong>
+        <button class="btn" id="viewerSave" type="button" data-en="Download HTML">Скачать HTML</button>
+        <button class="btn invoice-print" id="viewerPrint" type="button"><span data-icon="print"></span><span data-i18n="invPrintNow">Печать</span></button>
+      </div>
+      <div id="viewerWarning" role="status" hidden></div>
+    </dialog>
+    <dialog id="invoiceCalendar" aria-labelledby="calendarCaption" closedby="any">
+      <div class="calendar-heading">
+        <h2 id="calendarCaption"></h2>
+        <button type="button" id="calendarClose"><span data-icon="close"></span></button>
+      </div>
+      <div class="calendar-nav">
+        <button type="button" id="calendarPrev"><span data-icon="left"></span></button>
+        <div class="selectwrap">
+          <select id="calendarMonth"></select>
+          <span class="chevron"><span data-icon="unit-arrow"></span></span>
+        </div>
+        <input type="number" id="calendarYear" min="1" max="9999" inputmode="numeric" />
+        <button type="button" id="calendarNext"><span data-icon="right"></span></button>
+      </div>
+      <div id="calendarDays"></div>
+      <div class="calendar-actions">
+        <button type="button" id="calendarToday" data-i18n="invToday">Сегодня</button>
+        <button type="button" id="calendarApply" data-i18n="invDone">Готово</button>
+      </div>
+    </dialog>
+  </div>
+<div id="contract-page" hidden>
+<div id="document-page" hidden>
+<header class="workspace edition-heading">
+  <h1 data-en="District agreement">Договор с округом</h1>
+
+
+</header>
+<header class="workspace bar">
+ <div class="wrap">
+  <div class="brand"><img src="assets/images/mega-digital.svg" width="34" height="34" alt="">Mega Digital LLC</div>
+  <div class="actions"><button id="print"></button><button id="export"></button><button class="primary" id="edit"></button></div>
+ </div>
+ <button id="jump" aria-expanded="false"></button>
+</header>
+<main class="layout">
+ <aside class="workspace">
+  <h2 id="contents"></h2>
+  <nav></nav>
+  <div class="tools"><button id="fresh"></button><p role="status" id="saved"></p></div>
+ </aside>
+ <article></article>
+</main>
+</div>
+<main class="workspace" id="editor">
+ <header class="edition-heading">
+  <h1 data-en="Agreement terms">Условия договора</h1>
+
+
+ </header>
+ <form id="fields" autocomplete="off">
+  <div id="resume" role="status" hidden></div>
+  <div id="steps"></div>
+  <div id="panels"></div>
+  <footer>
+   <div class="summary-ref"></div>
+   <h2 id="summary-district"></h2>
+   <dl id="summary-data"></dl>
+   <div id="estimate" aria-live="polite"></div>
+   <div id="difference" hidden role="status"><p id="differenceText"></p><button type="button" id="recalculate" data-en="Back to estimate →">Вернуться к расчёту →</button></div>
+   <div id="error" role="alert"></div>
+   <div class="form-actions"><button type="button" id="next"></button><button class="primary" type="submit" id="apply"></button></div>
+  </footer>
+ </form>
+</main>
+<noscript>Для подготовки договора включите JavaScript. <span lang="en">Enable JavaScript to prepare an agreement.</span></noscript>
+<template id="art">
+<svg class="campus" aria-hidden="true" viewBox="0 0 340 185" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#528c81" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d8f2e7"/><stop offset="1" stop-color="#f6fcfa"/></linearGradient>
+ <pattern id="roof" width="5" height="5" patternUnits="userSpaceOnUse"><path stroke="#89b8a9" stroke-width=".65" d="M0 5 5 0"/></pattern>
+ <g id="win"><path fill="#d2e9e2" d="M0 0h9v18H0z"/><path d="M-1 -2h11M-1 19h11M0 8h9M4.5 0v18"/></g>
+ <g id="bay"><use href="#win"/><use href="#win" y="30"/></g>
+ <g id="wing"><path fill="#f3faf7" d="M71 97h65v64H71z"/><path fill="url(#roof)" d="M68 95 81 78h55v17z"/><path d="M67 95h68M69 98h67m-65 2h65m-65 56h65m-65-27h65"/><use href="#bay" x="77" y="104"/><use href="#bay" x="94" y="104"/><use href="#bay" x="111" y="104"/></g>
+ <g id="column" fill="white"><path d="M0 106h10v4H0zm2 4h6l1 43H1zm-2 43h10v4H0z"/><path d="M4 114v36M-1 108h12"/></g>
+ <g id="tree"><path fill="#e5f5ed" d="M-4 0q-21-2-16-17-8-9 2-18-2-10 7-12 0-12 11-14 11 1 11 14 10 4 6 14 11 6 3 17Q24-2 5 0"/><path d="M0-41v63m0-48 9-11m-9 22-10-11m10 18 12-11m-12 4-10-1m10-14-6-8"/><path stroke="#9bc4b5" d="M-14-30q-6 5-2 10m2 6q-1 6 6 7M5-49q0-5-5-5"/></g>
+</defs>
+<circle cx="171" cy="102" r="79" stroke="none" fill="url(#sky)"/>
+<g stroke="#a9cec3"><path d="M29 78h77m-71-4q4-8 13-5 3-13 16-10 7 1 10 9 10-4 15 6zm36 10h17M225 54h82m-75-4q6-7 16-6 7-19 22-12 7 2 8 12 9-3 14 6zm37 10h22M94 49h28M68 166h40m140 5h34M97 176h43m44 3h36"/></g>
+<path d="M89 28q6 0 10 6 2-7 9-8m6 12q5-1 7 3 3-5 8-5m87-19q5-1 8 4 3-6 9-6"/>
+<use href="#wing"/><use href="#wing" transform="translate(340) scale(-1 1)"/>
+<path fill="white" d="M151 80V48h38v32zM148 48l22-19 22 19z"/>
+<path fill="#c5e6d8" d="M151 45 170 29l19 16zM170 26V6q7-4 15 1t15 0v12q-8 4-15-1t-15 0"/>
+<path d="M170 28V5m-19 46h38m-34 2v19m30-19v19"/><circle cx="170" cy="61" r="8"/><path d="M170 55v6l4 2"/>
+<path fill="#edf8f4" d="M128 97h84v63h-84z"/><path fill="white" d="M118 100 170 69l52 31v3H118z"/><path d="m130 97 40-23 40 23zM122 103h96v3h-96z"/>
+<circle cx="170" cy="88" r="5" fill="#c7e7db"/>
+<path fill="#c1e0d5" d="M159 157v-25a11 11 0 0 1 22 0v25z"/>
+<path d="M170 132v25m-11-25h22m-22 4h22m-15 9v4m8-4v4"/>
+<use href="#column" x="125"/><use href="#column" x="144"/><use href="#column" x="186"/><use href="#column" x="205"/>
+<path d="M122 161v-4h96v4m-100 4v-4h104v4m-108 3v-3h112v3M103 168h134M12 161h106m105 0h105"/>
+<use href="#tree" x="51" y="139"/><use href="#tree" x="287" y="139"/>
+<use href="#tree" transform="translate(311 146) scale(.65)"/><use href="#tree" transform="translate(27 146) scale(.65)"/>
+<path fill="#d5ede2" d="M55 161q1-9 12-7 5-13 18-5 5 3 5 7 10-4 13 5zm182 0q6-10 14-7 2-10 12-9 9 1 11 10 8-3 10 6z"/>
+</svg>
+</template>
+</div>
+</body>
+</html>

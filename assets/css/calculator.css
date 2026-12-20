@@ -1,0 +1,163 @@
+@media screen {
+  :root.embedded, :root.embedded[data-theme=dark] {
+    --bg:var(--paper); --surface:var(--panel); --white:var(--panel); --chrome:var(--paper);
+    --text:var(--muted); --blue:var(--green); --blue2:var(--green);
+    --lightblue:var(--soft); --soft-green:color-mix(in srgb,var(--select) 42%,var(--panel));
+    --hover:var(--soft); --field-line:color-mix(in srgb,var(--green) 12%,var(--line));
+    --track:var(--line); --row-line:var(--line); --shadow:none; --radius:13px;
+    --accent-line:var(--select-line); --accent:var(--green); --focus:#29966f;
+    --focus-soft:#289b7326; --accent-green:#3b9b78;
+  }
+  .embedded .shell { max-width:1440px; padding:calc(var(--top-space) / 2) var(--edge) 36px; }
+  .embedded .pricing-header {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+    gap:9px 16px; margin-bottom:8px;
+  }
+  .embedded .edition-heading { display:contents; }
+  .embedded .edition-heading :is(p,.edition-kicker) { grid-column:1/-1; }
+  .embedded .topnav :is(.brand,#themeSwitch),.embedded .hero { display:none; }
+  .embedded .topnav { grid-area:1/2; justify-self:end; margin:0; }
+  .embedded .topnav #printBtn { min-height:38px; font-size:13px; padding:8px 14px; background:var(--tile); color:var(--green); }
+  .embedded .topnav #printBtn:hover { background:var(--soft); }
+  .embedded :is(.btn,select,.range-step,.amount-field input,.school-quantity) { border-radius:7px; box-shadow:none; }
+  .embedded :is(.filters,.pricing-settings,.section) { margin-bottom:var(--gap); }
+  .embedded .filters { gap:clamp(18px,3vw,40px); padding:var(--inset); background:var(--tile); }
+  .embedded .filters label, .embedded .range-title { color:var(--ink); font-weight:700; font-size:15px; letter-spacing:-.01em; }
+  .embedded .filters select { font-size:15px; min-height:47px; height:auto; padding-block:8px; }
+  .embedded :is(.hint,.step-note,.price-lines,.tax-note,.sales-tax,.sales-tax select,.secsub,.details,.metriclabel) { font-size:13px; }
+  .embedded .range-step { color:var(--green); }
+  .embedded .price-value { background:var(--select); color:var(--green); border-color:var(--tint-line); }
+  .embedded .pricing-layout { gap:var(--inset); padding:var(--inset); }
+  .embedded #pricingTabs {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:7px; border:0; padding:0;
+  }
+  .embedded #pricingTabs:has(#scopeTab[hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .embedded #pricingTabs button {
+    gap:8px; padding:6px 9px; min-height:clamp(44px,3.6vw,48px); border-radius:7px; background:var(--tile);
+    border:1px solid var(--line); font-size:14px; font-weight:700; text-align:left; line-height:1.2;
+    color:var(--ink); justify-content:start; overflow-wrap:anywhere;
+  }
+  .embedded #pricingTabs button:hover { background:var(--soft); border-color:var(--select-line); }
+  .embedded #pricingTabs button[aria-selected=true] { background:var(--select); border-color:var(--select-line); }
+  .embedded #pricingTabs button[aria-selected=true]::after { display:none; }
+  .embedded #pricingTabs button.has-error { border-color:var(--error); color:var(--error); }
+  .embedded #pricingTabs svg,.embedded .metricico {
+    flex:none; color:var(--green); background:var(--pill); border-radius:5px;
+  }
+  .embedded #pricingTabs svg { display:block; width:24px; height:24px; padding:5px; }
+  .embedded .pricing-pane { padding:clamp(18px,2vw,28px) 0 0; }
+  .embedded .settings-note { font-size:14px; margin-bottom:16px; }
+  .embedded .extra-option { padding:14px; gap:12px; border-radius:9px; }
+  .embedded .extra-option label { color:var(--ink); font-size:14px; }
+  .embedded .extra-option :is(input:not([type=checkbox]),.school-quantity) { height:39px; }
+  .embedded .scope-equation { margin-top:16px; padding:13px 14px; font-size:13px; }
+  .embedded .scope-equation strong { font-size:16px; letter-spacing:-.02em; }
+  .embedded .pricing-pane .range-number { color:var(--green); font-size:28px; letter-spacing:-.045em; }
+  .embedded .pricing-summary {
+    border:1px solid var(--tint-line); border-radius:10px; background:var(--tint);
+    padding:clamp(16px,1.75vw,24px); align-self:start;
+  }
+  .embedded .pricing-summary h3 { font-size:21px; font-weight:730; letter-spacing:-.045em; line-height:1.15; }
+  .embedded .price-lines { gap:8px; }
+  .embedded :is(.pricing-summary .rate-total,.pricing-summary .sales-tax) { border-color:var(--tint-line); }
+  .embedded .rate-total { font-size:14px; }
+  .embedded #finalRate { font-size:30px; }
+  .embedded .sales-tax label { color:var(--ink); font-size:13px; }
+  .embedded .sales-tax select { height:40px; }
+  .embedded .tax-lines>div:last-child dd { font-size:17px; letter-spacing:-.03em; }
+  .embedded .pricing-summary #saveCalculation {
+    margin-top:auto; min-height:42px; padding:9px 13px; font-size:14px;
+    background:var(--brand-gradient); color:white; border:0;
+  }
+  .embedded .pricing-summary #saveCalculation:hover { filter:brightness(1.08); }
+  .embedded .pricing-settings .metrics { padding:20px 0; }
+  .embedded .pricing-settings .metric { padding-inline:var(--inset); }
+  .embedded .metricico { display:grid; place-items:center; width:30px; height:30px; padding:6px; }
+  .embedded .metricico svg { width:17px; height:17px; }
+  .embedded .metricvalue { font-size:clamp(23px,2.55vw,34px); letter-spacing:-.045em; }
+  .embedded .metricnote { font-size:12px; }
+  .embedded :is(.sectionheader,.sources) { padding:var(--inset); }
+  .embedded .sectitle,.embedded .sources h3 { font-size:clamp(21px,2vw,30px); letter-spacing:-.045em; }
+  .embedded .datatable { --column-line:var(--line); }
+  .embedded .datatable th { font:700 11px/1.4 var(--mono); letter-spacing:.06em; }
+  .embedded .sources { background:var(--tile); }
+  .embedded :is(.sources p,.boxnote p) { font-size:14px; }
+  .embedded .footer { color:var(--muted); }
+  #newEstimate { align-self:center; background:none; border:none; padding:6px 10px; color:var(--green); font:600 13px/1.4 var(--font); cursor:pointer; }
+  #newEstimate:hover { text-decoration:underline; }
+  .embedded #invoiceDialog { border-radius:14px; }
+  .embedded .invoice-top h2 { font-size:clamp(22px,2.5vw,32px); letter-spacing:-.045em; }
+  .embedded #invoiceForm .invoice-summary { background:var(--tint); border:1px solid var(--tint-line); }
+  #invoiceForm .invoice-actions #toContract { font-size:14px; padding:10px 14px; border-radius:7px; color:#fff; background:var(--brand-gradient); }
+  #invoiceForm .invoice-actions #toContract:hover { filter:brightness(1.08); text-decoration:none; }
+  #agreementHint { margin:10px 0 0; color:var(--text); font-size:13px; }
+  #invoiceForm .invoice-actions #toContract:disabled { opacity:.55; cursor:not-allowed; }
+  #invoiceForm #invoicePrint { color:var(--ink); border:1px solid var(--field-line); background:var(--surface); }
+}
+@media screen and (min-width:1011px) {
+  .embedded .pricing-layout { grid-template-columns:minmax(0,1fr) clamp(296px,29%,372px); }
+}
+@media screen and (max-width:1160px) {
+  .embedded #pricingTabs button { gap:6px; padding:6px; font-size:13px; }
+  .embedded #pricingTabs svg { width:21px; height:21px; padding:4px; }
+  .embedded .extra-option { padding:10px; }
+}
+@media screen and (max-width:720px) {
+  .embedded #pricingTabs { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .embedded .topnav #printBtn span[data-i18n] { display:none; }
+  .embedded .topnav #printBtn { padding:6px; min-width:36px; min-height:36px; }
+  .embedded .pricing-header { column-gap:10px; }
+  .embedded .pricing-settings .metric { padding-inline:12px; }
+  .embedded .pricing-settings .metrics { row-gap:18px; padding-block:16px; }
+  .embedded .pricing-layout { gap:18px; }
+  .embedded .pricing-summary { padding:14px; }
+  .embedded .filters { gap:14px; }
+}
+@media screen and (max-width:570px) {
+  .embedded #pricingTabs button { flex-direction:column; justify-content:center; text-align:center; gap:4px; padding:5px 4px; }
+  .invoice-links { width:100%; }
+  #invoiceForm .invoice-actions #toContract { width:100%; }
+}
+@media screen and (max-width:390px) {
+  .embedded #pricingTabs button { font-size:12px; }
+  .embedded #pricingTabs svg { width:18px; height:18px; padding:2.5px; }
+  .embedded .metricico { display:none; }
+  .embedded .scope-equation strong { font-size:14px; }
+}
+@media screen and (max-width:480px) {
+  .embedded:lang(ru) #pricingTabs:has(#scopeTab:not([hidden])) {
+    grid-template-columns:1fr 1.28fr .95fr;
+    gap:4px;
+  }
+  .embedded:lang(ru) #pricingTabs button {
+    font-size:clamp(11px,3.2vw,13px);
+    letter-spacing:-.015em;
+    padding-inline:2px;
+  }
+}
+
+@media print { #newEstimate { display:none; } }
+
+@media screen and (min-width:780px) and (max-width:1100px){
+  .embedded .filters{grid-template-columns:minmax(0,1.45fr) minmax(315px,1fr);padding:16px 20px;gap:22px;margin-bottom:12px}
+  .embedded .filters label,.embedded .range-title{font-size:14px}
+}
+@media screen and (max-width:720px) and (max-height:360px){
+  :root.embedded{--top-space:10px}
+  .embedded .pricing-header{row-gap:5px}
+  .embedded .edition-heading>p{display:none}
+}
+@media screen{
+  .embedded #tabs button{min-height:40px;padding:7px 13px;font-weight:650}
+  .embedded #tabs .active{color:white;background:#145f4e}
+  .embedded #tabs .active::before{content:'✓ ';font-weight:700}
+  #invoiceForm .invoice-footer{flex-wrap:wrap}
+  #invoiceForm .invoice-actions{margin-left:auto}
+  #autoPeriod .selectwrap{margin-top:6px}
+  #autoFrequency{width:100%}
+}
+@media screen and (max-width:570px){
+  #invoiceForm .invoice-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  #toContract{grid-column:1/-1}
+}

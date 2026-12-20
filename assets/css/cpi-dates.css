@@ -1,0 +1,156 @@
+.signing-month,
+.current-month {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.signing-month {
+  min-width: 0;
+  justify-content: space-between;
+  background: var(--surface);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  padding: 0 10px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.signing-month svg {
+  flex: none;
+  color: var(--text);
+}
+.signing-month:hover {
+  border-color: var(--accent-line);
+}
+.signing-month:hover svg,
+.signing-month[aria-expanded='true'] svg {
+  color: var(--green);
+}
+.signing-month:focus-visible,
+.signing-month[aria-expanded='true'] {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--focus-soft);
+}
+.signing-month[aria-invalid='true'] {
+  border-color: var(--error);
+}
+.current-month {
+  place-self: center start;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--green);
+  background: var(--soft-green);
+  font-weight: 720;
+}
+.current-month::before {
+  content: '';
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: var(--accent-green);
+}
+#signingPicker {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  container-type: inline-size;
+  max-width: none;
+  max-height: calc(100dvh - 16px);
+  padding: 5px 2px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow:
+    0 12px 32px #13263624,
+    0 2px 6px #1326360d;
+}
+#signingPicker::backdrop {
+  background: transparent;
+}
+#signingPicker button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  padding: 0;
+  color: inherit;
+  height: 34px;
+  cursor: pointer;
+}
+#signingPicker button:hover:enabled {
+  color: var(--green);
+  background: var(--hover);
+}
+#signingPicker button:focus-visible {
+  outline: 2px solid var(--focus);
+}
+#signingPicker button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.signing-controls {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 66px 22px;
+  gap: 3px;
+  align-items: center;
+}
+.signing-controls select {
+  height: 34px;
+  border-radius: 8px;
+  font-size: 12px;
+  padding: 0 20px 0 7px;
+  font-variant-numeric: tabular-nums;
+}
+.signing-controls select:focus {
+  box-shadow: 0 0 0 2px var(--focus-soft);
+}
+.signing-controls .chevron {
+  right: 4px;
+}
+.signing-controls .chevron,
+.signing-controls .chevron svg {
+  width: 13px;
+  height: 13px;
+}
+.compact .signing-controls {
+  grid-template-columns: 20px minmax(0, 1fr) 58px 20px;
+  gap: 2px;
+}
+.compact .signing-controls select {
+  padding: 0 16px 0 5px;
+}
+.compact .signing-controls .chevron {
+  right: 2px;
+}
+@container (max-width: 150px) {
+  .compact .signing-controls {
+    grid-template-columns: 18px minmax(0, 1fr) 48px 18px;
+  }
+  .compact .signing-controls select {
+    font-size: 11px;
+    padding: 0 11px 0 3px;
+  }
+  .compact .signing-controls .chevron,
+  .compact .signing-controls .chevron svg {
+    width: 10px;
+    height: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .signing-month,
+  .current-month {
+    padding-inline: 7px;
+    gap: 5px;
+  }
+}
+@media print {
+  #signingPicker {
+    display: none;
+  }
+}

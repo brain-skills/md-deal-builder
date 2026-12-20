@@ -1,0 +1,240 @@
+/* The editor is a separate dialog so its inputs stay available between tabs. */
+@media screen {
+  html:has(#usage[open]) {overflow:hidden}
+  #openUsage {
+    display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;
+    border:1px solid var(--tint-line);border-radius:8px;padding:12px 14px;
+    color:var(--green);background:var(--tile);font:670 14px/1.4 var(--font);
+    text-align:left;cursor:pointer;
+  }
+  #openUsage:hover {border-color:var(--select-line);background:var(--soft)}
+  #openUsage svg {flex:none}
+  #usageBadge {margin-left:auto;text-align:right;font-size:12px;font-weight:550;color:var(--muted)}
+  #usage {
+    width:min(692px,calc(100% - 24px));max-width:none;max-height:min(710px,calc(100dvh - 32px));
+    margin:max(16px,50dvh - 355px) auto auto;padding:0;border:1px solid var(--line);border-radius:15px;
+    color:var(--ink);background:var(--panel);box-shadow:0 16px 72px #071b2955;
+    font:500 14px/1.45 var(--font);overflow:hidden;overscroll-behavior:contain;
+    --pad:24px;
+  }
+  #usage[open] {display:flex;flex-direction:column}
+  #usage::backdrop {background:rgba(10,24,37,.58);backdrop-filter:blur(3px)}
+  #usage button {
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    min-height:37px;padding:7px 12px;cursor:pointer;line-height:1.3;
+    background:var(--tile);border:1px solid var(--line);border-radius:7px;
+    color:var(--ink);font-size:13px;font-weight:650;
+  }
+  #usage button:hover {background:var(--soft);border-color:var(--select-line)}
+  #usage :focus-visible,#openUsage:focus-visible {outline:2px solid var(--select-line);outline-offset:2px}
+  #usage .usage-head {
+    display:grid;grid-template-columns:1fr auto;align-items:center;
+    gap:6px 16px;padding:18px var(--pad) 14px;
+  }
+  #usage h2 {margin:0;font-size:25px;letter-spacing:-.045em;line-height:1.15;color:var(--ink)}
+  #usage #usageClose {padding:0;width:34px;min-height:34px;border-color:transparent;background:transparent;color:var(--muted)}
+  #usage #usageClose:hover {background:var(--soft);color:var(--ink)}
+  #usageClose svg {width:20px;height:20px}
+  #usage p {margin:11px 0 0;font-size:13px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+  #usage #usageScope {grid-column:1/-1;margin:0;font-size:12px;display:flex;flex-wrap:wrap;gap:0 12px}
+  #usageDistrict {color:var(--ink);font-weight:600}
+  .staff-scope {
+    grid-column:1/-1;display:flex;align-items:center;gap:5px 10px;flex-wrap:wrap;
+    margin-top:3px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;
+  }
+  #usage #staffCount {width:100px;height:32px}
+  #usage .restore-auto {
+    padding:4px 8px;font-size:12px;min-height:30px;color:var(--green);
+    background:var(--soft);border-color:var(--tint-line);
+  }
+  #usage #aiLoadAuto {margin-top:10px}
+  #usage #aiStaffBasis,#usage #aiSiteBasis {margin:6px 0 12px;font-size:12px}
+  .audience-choice {display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:10px}
+  #usage .audience-choice label {flex-direction:row;align-items:center;gap:12px}
+  .audience-choice .selectwrap {width:184px}
+  #usage :is(.channel-label,.reach-line) small {
+    display:block;font-size:12px;line-height:1.3;font-weight:500;color:var(--muted);
+  }
+  #usageTabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 var(--pad) 16px;border-bottom:1px solid var(--line)}
+  #usageTabs button {color:var(--muted);padding-inline:4px}
+  #usageTabs button[aria-selected=true] {border-color:var(--select-line);background:var(--select);color:var(--green)}
+  #usageTabs button.has-error {border-color:var(--error)}
+  .usage-body {min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:12px;padding:20px var(--pad) 22px}
+  #usage h3 {
+    display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;
+    margin:0 0 15px;color:var(--ink);font-size:18px;line-height:1.3;letter-spacing:-.035em;
+  }
+  #usage h3 output {font-size:15px;font-weight:700;color:var(--green);letter-spacing:-.015em}
+  #usage label {display:flex;flex-direction:column;gap:5px;min-width:0;margin:0;font-size:13px;font-weight:600;color:var(--ink)}
+  #usage .usage-inline,#usage .growth-option {flex-direction:row;align-items:center;gap:12px}
+  #usage .usage-inline {justify-content:space-between;font-size:14px}
+  #usage .growth-option {cursor:pointer}
+  #usage input[type=checkbox] {accent-color:var(--green);width:16px;height:16px;flex:none;margin:0}
+  #usage :is(input[type=number],select) {
+    min-width:0;width:100%;height:38px;padding:0 10px;border:1px solid var(--field-line);
+    border-radius:7px;background:var(--tile);color:var(--ink);font:500 14px var(--font);
+  }
+  #usage .usage-inline input {max-width:126px}
+  #usage select {height:auto;min-height:38px;padding:6px 34px 6px 10px;font-size:13px}
+  #usage input::placeholder {color:var(--muted);opacity:1}
+  #usage input:invalid {border-color:var(--error)}
+  #usage a {color:var(--green);text-decoration:underline}
+  #usage :is(#aiAuto,#phoneAuto) {margin-top:12px;color:var(--green)}
+  #usage .usage-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px}
+  #usage .usage-grid + label,#usage #audioDelivery {margin-top:14px}
+  #usage details {margin-top:15px;border-top:1px solid var(--line)}
+  #usage details + details {margin-top:0}
+  #usage details[open] {padding-bottom:16px}
+  #usage details summary {
+    display:flex;align-items:center;justify-content:space-between;cursor:pointer;
+    color:var(--ink);font-weight:600;padding:13px 0;list-style:none;
+  }
+  #usage summary::-webkit-details-marker {display:none}
+  #usage summary::after {
+    content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 1.6px 1.6px 0;
+    margin:0 5px 3px 12px;transform:rotate(45deg);flex:none;
+  }
+  #usage details[open] summary::after {transform:rotate(225deg);margin-top:6px}
+  #usage details[open] summary,#usage details summary:hover {color:var(--green)}
+  #usage details.has-error summary,#usage #channelList button.has-error {color:var(--error)}
+  .usage-summary,#channelNote {
+    display:grid;gap:10px 18px;background:var(--paper);border-radius:8px;
+    margin-top:14px;padding:14px;font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums;
+  }
+  .usage-summary>div {display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+  .usage-summary span {color:var(--muted)}
+  .usage-summary b {overflow-wrap:anywhere}
+  #usage #aiTotals {
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:transparent;padding:0;
+  }
+  #aiTotals>div {
+    display:grid;gap:4px;padding:12px 14px;border:1px solid var(--tint-line);
+    background:var(--soft);border-radius:8px;
+  }
+  #aiTotals b {color:var(--green);font-size:21px;letter-spacing:-.035em}
+  #usage #aiCalendar,#usage #aiMonthly {margin-top:14px}
+  #aiCalendar h4 {margin:18px 0 8px;font-size:14px;letter-spacing:-.015em}
+  #aiCalendar h4 span {color:var(--green);font-weight:600}
+  #aiLimits h4 {margin:0 0 10px;font-size:14px}
+  #aiLimitFields>div {display:grid;gap:12px;min-width:0}
+  #aiLimitRows:not(:has(div,small:not([hidden]))) {display:none}
+  #aiLimitRows small {color:var(--error);font-size:12px}
+  #usage #channelNote {display:block;color:var(--ink)}
+  #trafficTotals {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
+  #usage #telBreakdown {margin:10px 0 16px}
+  #planComparison>div+div,#monthlyBudget>div:last-child:not(:first-child) {border-top:1px solid var(--line);padding-top:10px}
+  #planComparison b,#monthlyBudget>div:last-child b {font-size:16px;color:var(--green)}
+  #usage .mail-line {
+    display:grid;grid-template-columns:minmax(0,1fr) 15% 17% 16px;align-items:center;
+    width:100%;gap:12px;padding:0 12px;text-align:right;font-variant-numeric:tabular-nums;
+  }
+  #usage .mail-line span:first-child {text-align:left}
+  #usage .mail-line :is(span,b) {min-width:0;overflow-wrap:anywhere}
+  #usage .mail-columns,.reach-labels {font-size:12px;font-weight:550;color:var(--muted);padding-bottom:7px}
+  #channelList {border-radius:10px;border:1px solid var(--line);background:var(--tile)}
+  #usage #channelList .mail-line {
+    min-height:46px;padding-block:7px;border:0;border-radius:0;
+    font-size:14px;font-weight:520;color:var(--muted);background:transparent;
+  }
+  #usage #channelList button:first-child {border-radius:10px 10px 0 0}
+  #usage #channelList button:last-child {border-radius:0 0 10px 10px}
+  #usage #channelList button+button {border-top:1px solid var(--line)}
+  #usage #channelList button:is(:hover,:focus-visible) {background:var(--soft);color:var(--green)}
+  #usage #channelList button.planned b {color:var(--green)}
+  #channelList .channel-label {display:flex;gap:10px;align-items:center;color:var(--ink);font-weight:600}
+  #channelList .channel-label svg {color:var(--green);width:18px;height:18px;flex:none}
+  #usage #allChannels {padding:0;background:transparent;border:0;color:var(--green);min-height:28px;margin-bottom:8px}
+  #usage #allChannels:hover {text-decoration:underline}
+  .reach-line {display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:14px;align-items:center;padding:4px 0}
+  .reach-line b {font-size:14px;font-weight:560}
+  #usage .reach-line input {font-variant-numeric:tabular-nums}
+  .usage-footer {
+    display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;
+    padding:14px var(--pad);border-top:1px solid var(--line);background:var(--tile);
+  }
+  .usage-totals {min-width:0;margin-right:auto;color:var(--muted);font-size:12px}
+  .usage-totals output {display:block;color:var(--green);font-size:20px;font-weight:720;letter-spacing:-.04em;overflow-wrap:anywhere}
+  .usage-footer svg {width:15px;height:15px}
+  #usage #usageDone {min-width:110px;background:var(--brand-gradient);border-color:transparent;color:white}
+  #usage #usageDone:hover {filter:brightness(1.09)}
+  .usage-head,#usageTabs,.usage-footer {flex:none}
+  @media (max-width:610px) {
+    #usage {--pad:14px;width:calc(100% - 16px);margin-top:max(8px,50dvh - 355px);max-height:min(710px,calc(100dvh - 16px))}
+    #usage .usage-head {padding-block:12px;gap:6px 8px}
+    #usage h2 {font-size:20px}
+    #usage h3 {font-size:17px;margin-bottom:12px}
+    #usage h3 output {font-size:14px}
+    #usageTabs {gap:5px;padding-bottom:12px}
+    #usageTabs button {font-size:13px}
+    .usage-body {padding-block:14px}
+    #usage input[type=number] {font-size:16px;padding-inline:7px;appearance:textfield}
+    #usage input::-webkit-inner-spin-button {appearance:none}
+    #usage select {padding-inline:7px 34px;font-size:14px}
+    #usage label,#usage p {font-size:12px}
+    #usage .usage-inline input {max-width:94px}
+    #usage .mail-line {grid-template-columns:minmax(0,1fr) 17% 21% 12px;gap:6px;padding-inline:8px}
+    #usage #channelList .mail-line {font-size:13px}
+    #channelList .channel-label {gap:7px}
+    .reach-line {gap:7px;grid-template-columns:1.25fr 1fr 1fr}
+    .reach-line b {font-size:13px}
+    #trafficTotals {grid-template-columns:1fr}
+    .usage-summary {padding:10px;gap:8px;font-size:12px}
+    .usage-footer {padding-block:10px;gap:6px}
+    .usage-totals {display:flex;align-items:center;width:100%;justify-content:space-between;gap:8px}
+    .usage-totals output {font-size:17px}
+    #usage .usage-footer button {flex:1;padding-inline:9px}
+  }
+  @media (max-width:460px) {
+    #usage #staffCount {width:92px}
+    #usage .staff-scope {gap:5px 8px}
+    #usage .audience-choice label {flex:1 1 100%;justify-content:space-between}
+    #usage :is(.channel-label,.reach-line) small {font-size:11px}
+    #openUsage {display:grid;grid-template-columns:auto 1fr auto;gap:3px 9px}
+    #openUsage svg:last-child {grid-area:1/3/3/4}
+    #usageBadge {grid-column:2;margin:0;text-align:left}
+    #usage .mail-columns,.reach-labels {font-size:11px}
+    #usage #channelList .mail-line {font-size:12px}
+    #usage .reach-line input {font-size:14px;padding-inline:5px}
+    #usage .usage-grid {grid-template-columns:1fr}
+    #usage #aiTotals {gap:6px}
+    #aiTotals>div {padding:9px;font-size:11px}
+    #aiTotals b {font-size:17px}
+    #channelList .channel-label svg {width:16px;height:16px}
+    #usage #usageScope {gap:1px 10px}
+  }
+  @media (max-width:370px) {
+    #channelList .channel-label svg {display:none}
+    #usage .mail-line {grid-template-columns:minmax(0,1fr) 52px 61px 12px;gap:4px}
+    .reach-line {grid-template-columns:1fr 1fr 1fr;gap:6px}
+    .reach-line b {font-size:12px}
+  }
+  @media (max-width:610px) {
+    #usage .wide-counts .mail-columns {display:none}
+    #usage .wide-counts #channelList button {
+      grid-template-columns:1fr 14px;gap:3px 6px;text-align:left;
+    }
+    .wide-counts #channelList button>svg {grid-column:2;grid-row:1/4}
+    .wide-counts .mail-runs::before {content:"Запусков — "}
+    .wide-counts #channelList b::before {content:"Отправок — "}
+    :lang(en) .wide-counts .mail-runs::before {content:"Runs — "}
+    :lang(en) .wide-counts #channelList b::before {content:"Sends — "}
+  }
+  @media (max-height:540px) {
+    #usage {max-height:calc(100dvh - 12px);margin-top:6px;overflow:auto}
+    #usage .usage-head {padding-block:6px}
+    #usageTabs {padding-bottom:7px}
+    .usage-footer {padding-block:6px}
+    .usage-body {padding-block:10px}
+  }
+  @media (min-width:500px) and (max-width:610px) and (max-height:540px) {
+    .usage-totals {display:block;width:auto}
+  }
+  @media (max-width:499px) and (max-height:480px), (max-height:380px) {
+    #usage[open] {display:block}
+    .usage-body {overflow:visible}
+    #usageTabs {position:sticky;top:0;z-index:1;background:var(--panel);padding-top:6px}
+  }
+}
+@media print {
+  #usage,#usage::backdrop,#openUsage {display:none!important}
+}

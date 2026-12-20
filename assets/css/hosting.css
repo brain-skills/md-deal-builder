@@ -1,0 +1,99 @@
+@media screen {
+  #hostingHelp {
+    display:inline-flex;justify-self:end;align-items:center;gap:6px;min-width:0;
+    border:0;background:transparent;padding:2px 0;color:var(--green);cursor:pointer;
+    font:650 13px/1.3 var(--font);text-align:right;
+  }
+  #hostingHelp svg {display:block;flex:none}
+  #hostingHelp:hover span:first-child {text-decoration:underline}
+  html:has(#hostingDialog[open]) {overflow:hidden}
+  #hostingDialog {
+    --pad:24px;width:min(682px,calc(100% - 24px));max-width:none;
+    max-height:calc(100dvh - 32px);margin:auto;padding:0;
+    border:1px solid var(--line);border-radius:15px;overflow:hidden;
+    color:var(--ink);background:var(--panel);font:500 14px/1.45 var(--font);
+    box-shadow:0 16px 72px #071b2955;
+  }
+  #hostingDialog[open] {display:flex;flex-direction:column}
+  #hostingDialog::backdrop {background:rgba(10,24,37,.58);backdrop-filter:blur(3px)}
+  #hostingDialog header,#hostingDialog footer {flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px 14px;padding:16px var(--pad)}
+  #hostingDialog header {flex-wrap:wrap;border-bottom:1px solid var(--line)}
+  #hostingDialog h2 {margin:0;color:var(--ink);font-size:25px;letter-spacing:-.04em}
+  #hostingDialog p {font-size:13px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+  #hostingDialog #hostingScope {flex-basis:100%;margin:0}
+  #hostingDialog button {cursor:pointer;border:0;border-radius:7px;font:650 14px/1.4 var(--font)}
+  #hostingClose {width:34px;height:34px;color:var(--muted);background:transparent;display:grid;place-items:center}
+  #hostingClose svg {display:block;width:20px;height:20px}
+  #hostingClose:hover {background:var(--soft);color:var(--ink)}
+  #hostingDialog a {color:var(--green)}
+  #hostingDialog :focus-visible,#hostingHelp:focus-visible {outline:2px solid var(--select-line);outline-offset:2px}
+  .hosting-body {min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px var(--pad)}
+  #hostingAdjust {display:grid;grid-template-columns:auto 38px 1fr;gap:10px;align-items:center;margin:0 0 14px}
+  #hostingAdjust label {margin:0;font-weight:650;cursor:pointer}
+  #hostingLimit {border-radius:6px;text-align:center;font-size:15px;font-weight:750;color:var(--green);background:var(--select);padding:4px 0}
+  .hosting-slider {display:flex;gap:10px;align-items:center;min-width:0}
+  #hostingAdjust button {
+    flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;
+    background:var(--tile);color:var(--green);border:1px solid var(--line);
+  }
+  #hostingAdjust button:hover:enabled {background:var(--select);border-color:var(--select-line)}
+  #hostingAdjust button:disabled {opacity:.45;cursor:default}
+  #hostingAdjust svg {display:block;width:15px;height:15px}
+  #hostingCapacity {
+    appearance:none;min-width:0;margin:0;padding:0;border:0;accent-color:var(--green);
+    background:linear-gradient(to right,var(--green) var(--filled),var(--line) var(--filled)) center/100% 5px no-repeat;
+  }
+  #hostingCapacity::-webkit-slider-thumb {
+    appearance:none;width:17px;height:17px;border:2px solid var(--panel);border-radius:50%;
+    background:var(--green);box-shadow:0 0 0 1px var(--select-line);
+  }
+  #hostingPlans {display:grid;gap:6px;font-variant-numeric:tabular-nums}
+  .hosting-columns,#hostingPlans label {
+    display:grid;grid-template-columns:18px minmax(0,1fr) 116px 112px;
+    gap:10px;align-items:center;text-align:right;padding:12px;border:1px solid transparent;
+  }
+  .hosting-columns {padding-block:0 7px;color:var(--muted);font-size:12px}
+  .hosting-columns span:first-child {grid-column:1/3;text-align:left}
+  #hostingPlans label {
+    color:var(--ink);border-color:var(--line);background:var(--tile);border-radius:8px;
+    font:550 14px/1.4 var(--font);margin:0;cursor:pointer;
+  }
+  #hostingPlans input {width:16px;height:16px;margin:0;accent-color:var(--green)}
+  #hostingPlans span:first-of-type {text-align:left}
+  #hostingPlans span:last-of-type {color:var(--muted);font-size:13px}
+  #hostingPlans label:hover {border-color:var(--select-line)}
+  #hostingPlans label:has(:checked) {background:var(--select);border-color:var(--select-line)}
+  #hostingPlans label:has(:checked) b {color:var(--green)}
+  #hostingDialog #hostingDistrict {color:var(--ink);margin-top:16px}
+  #hostingDialog .hosting-high-load {color:var(--error)}
+  #hostingDialog footer {background:var(--tile);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+  #hostingQuote {margin-left:6px;font-size:20px;letter-spacing:-.035em;font-weight:720;color:var(--green)}
+  #hostingRounding {display:block;font-size:12px}
+  #hostingApply {padding:11px 20px;background:var(--brand-gradient);color:white}
+  #hostingApply:hover {filter:brightness(1.09)}
+  @media (max-width:610px) {
+    #hostingDialog {--pad:14px;width:calc(100% - 16px);max-height:calc(100dvh - 16px)}
+    #hostingDialog h2 {font-size:21px}
+    #hostingDialog header,#hostingDialog footer,.hosting-body {padding-block:12px}
+    #hostingDialog p {font-size:12px}
+    #hostingAdjust {grid-template-columns:1fr 40px;gap:6px;margin-bottom:10px}
+    .hosting-slider {grid-column:1/-1}
+    .hosting-columns {display:none}
+    #hostingPlans label {grid-template-columns:16px minmax(0,1fr) auto;gap:3px 9px;font-size:13px;padding:10px}
+    #hostingPlans input {grid-row:1/3}
+    #hostingPlans b {grid-area:1/3/3/4}
+    #hostingPlans span:last-of-type {grid-area:2/2;text-align:left;font-size:12px}
+    #hostingQuote {font-size:17px}
+    #hostingApply {padding:10px 13px}
+  }
+  @media (max-width:430px) {
+    #hostingDialog footer {display:grid;gap:10px}
+    #hostingDialog footer>div {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+    #hostingRounding {flex-basis:100%}
+  }
+  @media (max-height:480px) {
+    #hostingDialog[open] {display:block;overflow:auto}
+    .hosting-body {overflow:visible}
+  }
+}
+@media print { #hostingDialog,#hostingDialog::backdrop,#hostingHelp {display:none!important} }

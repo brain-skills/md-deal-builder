@@ -1,0 +1,833 @@
+/* Rate settings, shared across the custom estimate and all districts. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.pricing-settings {
+  margin-bottom: 12px;
+}
+.pricing-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(296px, 26%, 350px);
+}
+.pricing-editor,
+.pricing-pane,
+.pricing-summary {
+  min-width: 0;
+}
+#pricingTabs {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 14px;
+}
+#pricingTabs button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 9px 13px;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  cursor: pointer;
+}
+#pricingTabs svg {
+  flex: none;
+}
+#pricingTabs button:hover {
+  color: var(--green);
+}
+#pricingTabs [aria-selected='true'] {
+  color: var(--green);
+  font-weight: 730;
+}
+#pricingTabs [aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 6px -1px;
+  height: 3px;
+  background: linear-gradient(90deg, #2d9ddd, #35b67f);
+  border-radius: 8px;
+}
+#pricingTabs button:focus-visible,
+.pricing-pane summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.pricing-pane {
+  padding: 16px 20px;
+}
+.pricing-pane .range-panel {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px;
+  margin: 0;
+  padding: 0;
+}
+.pricing-pane .range-head {
+  gap: 8px;
+}
+.pricing-pane .range-number {
+  font-size: 23px;
+  white-space: nowrap;
+}
+.settings-note {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+.scope-equation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text);
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: var(--chrome);
+  border-radius: 8px;
+}
+.scope-equation strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.pricing-summary {
+  display: flex;
+  flex-direction: column;
+  padding: 15px 20px;
+  gap: 11px;
+  background: var(--chrome);
+  border-left: 1px solid var(--line);
+  border-top-right-radius: var(--radius);
+}
+.pricing-summary h3 {
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  margin: 0;
+}
+.sales-tax {
+  grid-column: 1 / -1;
+  min-width: 0;
+  border-top: 1px solid var(--field-line);
+  padding-top: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.sales-tax .tax-controls > label {
+  display: grid;
+  gap: 6px;
+  font-weight: 650;
+}
+.sales-tax select {
+  padding: 0 36px 0 10px;
+  min-width: 0;
+  height: 36px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+.sales-tax summary {
+  margin-top: 8px;
+  color: var(--blue);
+  font-weight: 600;
+  cursor: pointer;
+}
+.tax-items label:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+  cursor: pointer;
+}
+.tax-items input { flex: none; accent-color: var(--green); }
+.tax-note { margin-top: 6px; color: var(--text); }
+.sales-tax .tax-lines { margin-top: 8px; grid-template-columns: minmax(0, 1fr); }
+.sales-tax .tax-lines > div:last-child, .sales-tax .tax-lines > div:last-child dd {
+  color: var(--green);
+  font-weight: 700;
+}
+#invoiceTax { margin-top: 12px; }
+#invoiceAmount { flex-shrink: 0; max-width: 100%; }
+#invoiceCalc { overflow-wrap: anywhere; white-space: pre-line; }
+
+#invoiceForm .invoice-summary { flex-wrap: wrap; }
+#invoiceForm .invoice-summary > div { flex: 1 1 245px; min-width: 0; }
+@media print {
+  .tax-controls { display: none; }
+  .sales-tax { break-inside: avoid; padding-top: 4px; }
+}
+.price-lines {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text);
+}
+.price-lines > div,
+.rate-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: baseline;
+}
+.price-lines dd {
+  color: var(--ink);
+  font-weight: 650;
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.price-lines dd[data-zero='true'] {
+  color: var(--muted);
+  font-weight: 500;
+}
+.rate-total {
+  border-top: 1px solid var(--field-line);
+  padding-top: 9px;
+  align-items: center;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+#finalRate {
+  font-size: 26px;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pricing-summary #saveCalculation {
+  font-size: 12px;
+  align-self: stretch;
+  justify-content: center;
+  min-height: 37px;
+  padding: 8px 10px;
+  white-space: normal;
+}
+.pricing-summary #cpiSaveStatus {
+  font-size: 11px;
+  margin-top: 0;
+}
+#cpiSaveStatus:empty,
+.print-details {
+  display: none;
+}
+.extra-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.amount-field input {
+  height: 38px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  font-weight: 600;
+  border: 1px solid var(--field-line);
+  border-radius: 8px;
+  background: var(--surface);
+  width: 100%;
+  min-width: 0;
+}
+.amount-field {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.amount-field span {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  pointer-events: none;
+}
+.amount-field input {
+  padding: 0 6px 0 28px;
+}
+.amount-field input:disabled {
+  background: var(--chrome);
+  color: var(--muted);
+  border-color: var(--line);
+}
+.amount-field input:hover:enabled {
+  border-color: var(--accent-line);
+}
+.amount-field input:focus {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--focus-soft);
+}
+#pricingSettings input[aria-invalid='true'] {
+  border-color: var(--error);
+  background: var(--error-bg);
+}
+#pricingTabs button.has-error,
+#pricingSettings .price-lines dd.has-error {
+  color: var(--error);
+}
+#pricingError,
+#inputNotice {
+  margin: 0 20px 14px;
+}
+.extra-option {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(47%);
+  grid-template-rows: minmax(23px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.extra-option:has(:checked) {
+  border-color: color-mix(in srgb, var(--accent-green) 50%, var(--line));
+  background: var(--soft-green);
+}
+.extra-option label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text);
+  margin: 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.extra-option input[type='checkbox'] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--green);
+}
+.extra-option > .amount-field,
+.service-factors {
+  grid-column: 1 / -1;
+}
+.extra-option .amount-field input {
+  height: 34px;
+  padding-inline: 25px 72px;
+}
+.amount-field .price-period {
+  left: auto;
+  right: 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.service-factors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 36%);
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text);
+}
+.school-quantity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--chrome);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.school-quantity svg {
+  color: var(--muted);
+  margin-right: 3px;
+}
+.service-subtotal {
+  text-align: right;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+@container (max-width: 300px) {
+  .service-factors {
+    gap: 5px;
+  }
+  .school-quantity {
+    padding-inline: 5px;
+    gap: 3px;
+  }
+  .extra-option .amount-field input {
+    padding-inline: 20px 63px;
+  }
+  .extra-option .amount-field > span:first-child {
+    left: 7px;
+  }
+  .amount-field .price-period {
+    right: 7px;
+    font-size: 11px;
+  }
+}
+@container (max-width: 265px) {
+  .school-quantity svg {
+    display: none;
+  }
+}
+.extras-equation {
+  container: extras / inline-size;
+}
+#extrasCount {
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 400;
+}
+#extrasEffect {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+  margin-left: auto;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+#extrasEffect :is(.extras-period,.extras-once) {
+  color: var(--muted);
+}
+#extrasEffect .extras-total {
+  color: var(--green);
+}
+/* The annual total supplies the shared period when space is tight. */
+@container extras (min-width: 620px) {
+  #extrasEffect {flex: 1 1 0}
+  #extrasEffect:has(.extras-part:nth-child(4)) .extras-period {display:none}
+}
+@container extras (min-width: 620px) and (max-width: 799px) {
+  #extrasEffect:has(.extras-part:nth-child(3)) .extras-period {display:none}
+}
+@container extras (max-width: 619px) {
+  #extrasEffect:has(.extras-total:not(:only-child)) {
+    flex: 1 0 100%;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  #extrasEffect .extras-total:not(:only-child) {
+    border-top: 1px solid var(--line);
+    width: 100%;
+    margin-top: 3px;
+    padding-top: 6px;
+  }
+}
+.pricing-pane .cpi-guide {
+  margin: 10px 0 0;
+}
+.pricing-pane .cpi-guide summary {
+  font-size: 12px;
+}
+.pricing-pane .cpi-guide-chevron {
+  display: block;
+}
+#cpiPanel .cpi-heading {
+  align-items: center;
+  flex-wrap: wrap;
+}
+#cpiPanel .cpi-heading p {
+  flex: 1 1 240px;
+}
+#cpiPanel .cpi-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#cpiPanel .cpi-input-pair {
+  grid-template-columns: minmax(82px, 0.85fr) minmax(146px, 1.15fr);
+}
+#cpiPanel .cpi-options {
+  gap: 8px 18px;
+}
+#cpiPanel .cpi-result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 9px 0 0;
+}
+#cpiPanel .cpi-result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: start;
+  padding: 8px 10px;
+}
+#cpiPanel .cpi-result strong {
+  font-size: 20px;
+  text-align: left;
+  max-width: 100%;
+}
+#cpiPanel .cpi-result small {
+  overflow-wrap: anywhere;
+}
+.pricing-settings .metrics {
+  margin: 0;
+  gap: 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.pricing-settings .metric {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: start;
+  gap: 3px;
+  padding: 0 20px;
+}
+.pricing-settings .metric + .metric {
+  border-left: 1px solid var(--line);
+}
+.pricing-settings .metrichead {
+  min-height: 22px;
+  justify-content: start;
+}
+.pricing-settings .metricico {
+  order: -1;
+  height: 22px;
+  width: 22px;
+  border-radius: 8px;
+}
+.pricing-settings .metricvalue {
+  font-size: clamp(18px, 1.8vw, 24px);
+  margin: 0;
+}
+.pricing-settings .metricnote {
+  font-size: 11px;
+  margin: 0;
+}
+@media screen and (max-width: 1190px) {
+  #pricingTabs button {
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+  .pricing-pane,
+  .pricing-summary {
+    padding: 14px 16px;
+  }
+  .pricing-settings .metric {
+    padding: 0 16px;
+  }
+  .pricing-pane .range-panel {
+    gap: 20px;
+  }
+  .extra-options {
+    gap: 8px;
+  }
+  .extra-option {
+    padding: 9px;
+  }
+}
+@media screen and (max-width: 1010px) {
+  .pricing-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pricing-summary {
+    border-radius: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    align-items: center;
+  }
+  .price-lines {
+    display: grid;
+    grid-column: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+  }
+  .price-lines.annual-extras {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pricing-summary h3 {
+    grid-column: 1;
+  }
+  .rate-total {
+    grid-column: 2;
+    grid-row: 1;
+    border: 0;
+    padding: 0;
+    gap: 12px;
+  }
+  .pricing-summary #saveCalculation {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .pricing-summary #cpiSaveStatus {
+    grid-column: 1/-1;
+  }
+  .pricing-pane .range-panel {
+    gap: 24px;
+  }
+}
+@media screen and (max-width: 850px) {
+  .pricing-settings .metrics {
+    row-gap: 14px;
+  }
+  .pricing-settings .metric:nth-child(3) {
+    border-left: 0;
+  }
+}
+@media screen and (max-width: 720px) {
+  #pricingTabs {
+    padding: 0 6px;
+    gap: 0;
+  }
+  #pricingTabs button {
+    font-size: 11.5px;
+    flex: 1;
+    padding-inline: 5px;
+  }
+  #pricingTabs svg {
+    display: none;
+  }
+  .pricing-summary {
+    display: flex;
+    align-items: stretch;
+  }
+  .pricing-summary #saveCalculation {
+    min-height: 40px;
+  }
+  .price-lines {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .rate-total {
+    border-top: 1px solid var(--line);
+    padding: 8px 0 0;
+  }
+  .pricing-pane,
+  .pricing-summary {
+    padding: 12px 14px;
+  }
+  #cpiPanel .cpi-fields {
+    grid-template-columns: 1fr;
+  }
+  .pricing-pane .range-panel {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .pricing-pane .range-head {
+    margin: 0;
+  }
+  .pricing-pane .range-number {
+    font-size: 20px;
+  }
+  .pricing-settings .metric {
+    padding: 0 12px;
+  }
+  #cpiPanel .cpi-result-grid {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  #cpiPanel .cpi-result {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'label value' 'note value';
+    align-items: center;
+    gap: 2px 6px;
+  }
+  #cpiPanel .cpi-result strong {
+    text-align: right;
+    font-size: 18px;
+  }
+  .settings-note {
+    font-size: 12px;
+  }
+  .service-subtotal {
+    font-size: 12px;
+  }
+  #pricingError,
+  #inputNotice {
+    margin: 0 12px 12px;
+  }
+}
+@media screen and (max-width: 599px) {
+  .extra-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .extra-option {
+    padding-block: 7px;
+    row-gap: 5px;
+  }
+}
+@media screen and (max-width: 540px) {
+  #pricingTabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 5px;
+    gap: 3px;
+  }
+  #pricingTabs button {
+    min-height: 40px;
+    padding: 6px;
+    line-height: 1.25;
+    border-radius: 8px;
+  }
+  #pricingTabs [aria-selected='true'] {
+    background: var(--soft-green);
+  }
+  #pricingTabs [aria-selected='true']::after {
+    display: none;
+  }
+  #pricingTabs:has(#scopeTab[hidden]) {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+  .pricing-settings .metrichead {
+    gap: 5px;
+  }
+  .pricing-settings .metriclabel {
+    font-size: 11px;
+  }
+  .pricing-settings .metricnote {
+    font-size: 10.5px;
+  }
+  .pricing-settings .metricvalue {
+    font-size: clamp(15px, 4.6vw, 19px);
+  }
+  .pricing-pane .range-title {
+    font-size: 12px;
+  }
+  .scope-equation {
+    margin-top: 10px;
+  }
+  .pricing-pane .cpi-quota {
+    font-size: 10px;
+  }
+  .pricing-pane .cpi-refresh-controls {
+    gap: 6px;
+  }
+  .pricing-pane .cpi-heading .btn {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+}
+@media screen and (max-width: 380px) {
+  .pricing-settings .metricico,
+  .pricing-pane .cpi-quota > span {
+    display: none;
+  }
+  .pricing-pane .cpi-quota {
+    font-size: 11px;
+  }
+  #pricingTabs:has(#scopeTab[hidden]) button {
+    font-size: 10.5px;
+    overflow-wrap: anywhere;
+    padding: 5px 2px;
+  }
+  #cpiPanel .cpi-input-pair {
+    grid-template-columns: minmax(74px, 0.86fr) minmax(136px, 1.14fr);
+  }
+  .pricing-pane .range-edge {
+    font-size: 11px;
+    gap: 5px;
+  }
+}
+@media print {
+  .hero {
+    display: block;
+  }
+  .hero #pageHeading {
+    white-space: normal;
+  }
+  .hero .topnote {
+    display: block;
+    padding: 0;
+    margin: 4px 0;
+    border: none;
+  }
+  .pricing-editor,
+  .pricing-summary #saveCalculation,
+  #cpiSaveStatus {
+    display: none !important;
+  }
+  .pricing-layout {
+    display: block;
+  }
+  .pricing-settings {
+    break-inside: avoid;
+  }
+  .pricing-summary {
+    border: 0;
+    background: white;
+    gap: 7px;
+    padding: 12px;
+  }
+  .print-details {
+    display: block;
+    color: var(--text);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .pricing-settings .metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .pricing-settings .metric {
+    padding: 0 9px;
+  }
+  .pricing-settings .metricvalue {
+    font-size: 15px;
+  }
+  .pricing-settings .metricico {
+    display: none;
+  }
+  .datatable {
+    font-size: 10px;
+    white-space: normal;
+    table-layout: fixed;
+  }
+  .datatable td,
+  .datatable th {
+    padding: 6px;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+  }
+  .datatable .bucket-column {
+    width: 14%;
+    min-width: 0;
+  }
+  .datatable .bucket-column .bucketbar {
+    width: 100%;
+  }
+  .datatable tr {
+    break-inside: avoid;
+  }
+}
